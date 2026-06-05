@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Sipza POS"/>
+<meta name="application-name" content="Sipza POS"/>
+<meta name="theme-color" content="#534AB7"/>
+<meta name="description" content="Sipza Cafe Point of Sale System"/>
+<!-- Apple touch icons (used when adding to home screen on iOS) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23534AB7'/%3E%3Ctext y='.9em' font-size='72' x='50%25' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23534AB7'/%3E%3Ctext y='.9em' font-size='72' x='50%25' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E"/>
+<title>Sipza Cafe — POS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --a:#534AB7;--al:#EEEDFE;--ad:#3C3489;--at:#26215C;
+  --d:#A32D2D;--dl:#FCEBEB;--w:#BA7517;--wl:#FAEEDA;--s:#0F6E56;--sl:#E1F5EE;
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --tx:#1a1a1a;--tx2:#6b6b6b;--tx3:#9b9b9b;
+  --br:rgba(0,0,0,.12);--br2:rgba(0,0,0,.2);
+  --r:8px;--rl:12px;
+}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--tx:#f2f2f7;--tx2:#aeaeb2;--tx3:#636366;--br:rgba(255,255,255,.12);--br2:rgba(255,255,255,.2)}}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg3);height:100vh;overflow:hidden;color:var(--tx)}
+
+/* LOGIN */
+.login-wrap{position:fixed;inset:0;background:linear-gradient(135deg,#1a1060,#2d1f8f);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.lcard{background:var(--bg);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;border:0.5px solid var(--br)}
+.llogo{text-align:center;font-size:48px;margin-bottom:8px}
+.ltitle{text-align:center;font-size:22px;font-weight:600;color:var(--tx)}
+.lsub{text-align:center;font-size:13px;color:var(--tx2);margin-bottom:28px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.rbtn{padding:14px 8px;border-radius:var(--rl);border:1.5px solid var(--br);background:var(--bg2);cursor:pointer;text-align:center;transition:all .15s}
+.rbtn.sel{background:var(--al);border-color:var(--a)}
+.rbtn .rico{font-size:26px;display:block;margin-bottom:5px}
+.rbtn .rlbl{font-size:13px;font-weight:500;color:var(--tx2)}
+.rbtn.sel .rlbl{color:var(--at)}
+.lf label{display:block;font-size:12px;font-weight:500;color:var(--tx2);margin-bottom:5px}
+.lf input{width:100%;padding:11px 14px;border:1px solid var(--br);border-radius:var(--r);font-size:14px;background:var(--bg);color:var(--tx);margin-bottom:14px;outline:none;transition:border-color .15s}
+.lf input:focus{border-color:var(--a)}
+.lbtn{width:100%;padding:13px;background:var(--a);color:#fff;border:none;border-radius:var(--rl);font-size:15px;font-weight:600;cursor:pointer}
+.lbtn:hover{background:var(--ad)}
+.lerr{background:var(--dl);color:var(--d);border-radius:var(--r);padding:9px 12px;font-size:13px;margin-bottom:12px;display:none}
+.lhint{margin-top:16px;padding:12px;background:var(--bg2);border-radius:var(--r);font-size:11px;color:var(--tx2);line-height:1.8}
+
+/* APP */
+.app{display:none;height:100vh;flex-direction:column;overflow:hidden}
+.app.show{display:flex}
+.topbar{background:var(--bg);border-bottom:0.5px solid var(--br);display:flex;align-items:center;padding:0 12px;height:50px;gap:2px;flex-shrink:0;overflow-x:auto}
+.topbar::-webkit-scrollbar{display:none}
+.nt{padding:0 14px;height:50px;display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;gap:5px;background:none;border-left:none;border-right:none;border-top:none;transition:color .15s}
+.nt.active{color:var(--tx);border-bottom-color:var(--a)}
+.nt.locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.ml-auto{margin-left:auto;display:flex;align-items:center;gap:8px}
+.upill{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px}
+.up-a{background:var(--a);color:#fff}.up-s{background:var(--sl);color:var(--s)}
+.lout{font-size:12px;color:var(--tx2);background:none;border:0.5px solid var(--br2);border-radius:var(--r);padding:5px 12px;cursor:pointer}
+.sbadge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--sl);color:var(--s);opacity:0;transition:opacity .3s}
+.sbadge.show{opacity:1}
+.main{flex:1;overflow:hidden;display:flex;min-height:0}
+.ca{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tab{display:none;flex:1;overflow-y:auto;padding:14px;flex-direction:column}
+.tab::-webkit-scrollbar{width:4px}
+.tab::-webkit-scrollbar-thumb{background:var(--br2);border-radius:4px}
+.tab.on{display:flex}
+
+/* ITEMS */
+.cbar{display:flex;gap:8px;margin-bottom:12px;flex-shrink:0}
+.cb{flex:1;padding:11px 6px;border-radius:var(--rl);border:1.5px solid var(--br);background:var(--bg);cursor:pointer;text-align:center;transition:all .15s;min-width:0}
+.cb.on{background:var(--a);border-color:var(--a)}
+.cb .ci{font-size:22px;display:block;margin-bottom:3px}
+.cb .cl{font-size:11px;font-weight:500;color:var(--tx2)}
+.cb.on .cl{color:#fff}
+.iscroll{flex:1;overflow-y:auto}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px;padding-bottom:8px}
+.ic{background:var(--bg);border:0.5px solid var(--br);border-radius:var(--rl);padding:12px 10px;cursor:pointer;transition:all .15s;position:relative;user-select:none}
+.ic:hover{border-color:var(--br2);background:var(--bg2)}
+.ic:active{transform:scale(.97)}
+.ic.oos{opacity:.4;cursor:not-allowed}
+.ic.low{border-color:#EF9F27}
+.ic.newi{border-color:var(--a)}
+.ibadge{position:absolute;top:7px;right:7px;font-size:10px;font-weight:600;padding:2px 6px;border-radius:8px}
+.ib-new{background:var(--a);color:#fff}.ib-low{background:var(--wl);color:var(--w)}.ib-out{background:var(--dl);color:var(--d)}
+.iico{font-size:22px;margin-bottom:6px}
+.iname{font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px;line-height:1.3}
+.iprc{font-size:12px;color:var(--tx2)}
+.istk{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* ORDER PANEL */
+.opanel{width:280px;background:var(--bg);border-left:0.5px solid var(--br);display:flex;flex-direction:column;flex-shrink:0}
+.ohdr{padding:12px 14px;border-bottom:0.5px solid var(--br);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.otitle{font-size:14px;font-weight:600;color:var(--tx)}
+.tbadge{font-size:11px;background:var(--al);color:var(--at);padding:3px 10px;border-radius:20px;cursor:pointer;font-weight:500}
+.xcbtn{font-size:11px;font-weight:500;background:var(--dl);color:var(--d);border:none;padding:3px 8px;border-radius:20px;cursor:pointer;display:none}
+.xcbtn.on{display:inline-block}
+.oiwrap{flex:1;overflow-y:auto;padding:8px 14px}
+.em{text-align:center;color:var(--tx2);font-size:13px;padding:36px 0;line-height:1.8}
+.orow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:0.5px solid var(--br)}
+.oname{flex:1;font-size:12px;color:var(--tx)}
+.qctrl{display:flex;align-items:center;gap:4px}
+.qbtn{width:22px;height:22px;border-radius:50%;border:0.5px solid var(--br2);background:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.qbtn.del{border-color:#F8D7D7;color:var(--d)}
+.qnum{font-size:12px;font-weight:600;min-width:14px;text-align:center;color:var(--tx)}
+.oprice{font-size:11px;color:var(--tx2);min-width:54px;text-align:right}
+.ofooter{padding:12px 14px;border-top:0.5px solid var(--br);flex-shrink:0}
+.trow{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.trow.gd{font-size:15px;font-weight:600;color:var(--tx);margin-top:7px;padding-top:7px;border-top:0.5px solid var(--br)}
+.grow{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.tgl{position:relative;display:inline-block;width:32px;height:18px}
+.tgl input{opacity:0;width:0;height:0}
+.tsl{position:absolute;cursor:pointer;inset:0;background:var(--br2);border-radius:18px;transition:.2s}
+.tsl:before{position:absolute;content:"";height:12px;width:12px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.tsl{background:var(--a)}
+input:checked+.tsl:before{transform:translateX(14px)}
+.pmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.pm{padding:8px 4px;border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid var(--br);background:var(--bg);color:var(--tx2);text-align:center}
+.pm.sc{background:#EAF3DE;border-color:#639922;color:#27500A}
+.pm.sb{background:var(--al);border-color:var(--a);color:var(--at)}
+.pm.sk{background:var(--sl);border-color:#1D9E75;color:var(--s)}
+.chgbtn{width:100%;padding:12px;background:var(--a);color:#fff;border:none;border-radius:var(--rl);font-size:13px;font-weight:600;cursor:pointer}
+.chgbtn:hover{background:var(--ad)}
+.chgbtn:disabled{background:var(--bg2);color:var(--tx3);cursor:not-allowed}
+
+/* TABLES */
+.stitle{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tcard{border-radius:var(--rl);border:1.5px solid var(--br);background:var(--bg);cursor:pointer;padding:22px 12px;text-align:center;transition:all .15s}
+.tcard.sel{border:2px solid var(--a);background:#F3F2FD}
+.tnum{font-size:16px;font-weight:500;color:var(--tx);margin:8px 0 6px}
+.tstat{font-size:11px;font-weight:500;display:inline-block;padding:3px 10px;border-radius:20px}
+.tcard:not(.sel) .tstat{background:var(--sl);color:var(--s)}
+.tcard.sel .tstat{background:var(--a);color:#fff}
+
+/* ── MENU TAB — multi-select ── */
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0;gap:8px}
+.sel-trigger{display:flex;align-items:center;gap:5px;padding:6px 14px;font-size:12px;font-weight:500;border-radius:var(--r);border:1.5px solid var(--br2);background:none;color:var(--tx2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.sel-trigger:hover{border-color:var(--d);color:var(--d);background:var(--dl)}
+.sel-trigger.armed{background:var(--dl);border-color:var(--d);color:var(--d)}
+
+/* floating action bar */
+.fab-bar{display:none;background:var(--bg);border:0.5px solid var(--br);border-radius:var(--rl);padding:10px 14px;margin-bottom:10px;align-items:center;gap:8px;flex-shrink:0;animation:popIn .2s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.fab-bar.on{display:flex}
+.fab-info{flex:1;font-size:12px;color:var(--tx2)}
+.fab-info b{color:var(--d);font-weight:700}
+.fab-btn{padding:5px 11px;font-size:11px;font-weight:500;border-radius:var(--r);border:0.5px solid var(--br2);background:none;color:var(--tx2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.fab-btn:hover{background:var(--bg2)}
+.fab-del{background:var(--d);border-color:var(--d);color:#fff}
+.fab-del:hover{background:#8B1F1F}
+.fab-del:disabled{background:var(--bg2);border-color:var(--br);color:var(--tx3);cursor:not-allowed}
+
+/* menu rows */
+.mlist{flex:1;overflow-y:auto}
+.mlist::-webkit-scrollbar{width:4px}
+.mlist::-webkit-scrollbar-thumb{background:var(--br2);border-radius:4px}
+.mrow{display:flex;align-items:center;gap:8px;background:var(--bg);border:0.5px solid var(--br);border-radius:var(--r);padding:9px 12px;margin-bottom:6px;transition:all .2s}
+.mrow:hover{border-color:var(--br2)}
+.mrow.selmode{cursor:pointer}
+.mrow.selmode:hover{background:var(--bg2)}
+.mrow.picked{background:var(--dl);border-color:#F09595}
+.mrow.picked:hover{background:#F5CECE}
+/* checkbox */
+.chk{width:20px;height:20px;border-radius:5px;border:2px solid var(--br2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg)}
+.mrow.picked .chk{background:var(--d);border-color:var(--d)}
+.chk svg{display:none}
+.mrow.picked .chk svg{display:block}
+.mico{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.mnm{flex:1;font-size:13px;color:var(--tx);min-width:0}
+.ntag{font-size:10px;background:var(--al);color:var(--at);padding:1px 5px;border-radius:6px;font-weight:600;margin-left:4px;vertical-align:middle}
+/* price controls */
+
+.nmdisplay{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.nmval{font-size:13px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmedbtn{background:none;border:none;padding:2px 4px;font-size:12px;color:var(--tx3);cursor:pointer;flex-shrink:0;opacity:0;transition:opacity .15s}
+.mrow:hover .nmedbtn{opacity:1}
+.nmedit{display:none;align-items:center;gap:4px;flex:1;min-width:0}
+.nmedit.on{display:flex}
+.nminp{flex:1;min-width:0;padding:4px 8px;border:1px solid var(--a);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--tx);outline:none}
+
+.pdisplay{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.pval{font-size:12px;color:var(--tx2);min-width:52px;text-align:right}
+.pedbtn{background:none;border:0.5px solid var(--br2);border-radius:var(--r);padding:3px 8px;font-size:11px;color:var(--tx2);cursor:pointer}
+.pedbtn:hover{background:var(--bg2)}
+.pedit{display:none;align-items:center;gap:4px;flex-shrink:0}
+.pedit.on{display:flex}
+.pinp{width:64px;padding:4px 7px;border:1px solid var(--a);border-radius:var(--r);font-size:12px;background:var(--bg);color:var(--tx);outline:none}
+.psav{padding:4px 8px;background:var(--a);color:#fff;border:none;border-radius:var(--r);font-size:11px;cursor:pointer}
+.pcxl{padding:4px 7px;background:none;border:0.5px solid var(--br2);border-radius:var(--r);font-size:11px;color:var(--tx2);cursor:pointer}
+.sdel{background:none;border:0.5px solid #F8D7D7;border-radius:var(--r);padding:4px 8px;font-size:11px;color:var(--d);cursor:pointer;flex-shrink:0}
+.sdel:hover{background:var(--dl)}
+
+/* INVENTORY */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.scard{background:var(--bg2);border-radius:var(--r);padding:12px;text-align:center}
+.sv{font-size:20px;font-weight:600;color:var(--tx)}.sl{font-size:11px;color:var(--tx2);margin-top:2px}
+.itbl{width:100%;border-collapse:collapse;font-size:12px}
+.itbl th{text-align:left;font-size:10px;font-weight:600;color:var(--tx2);text-transform:uppercase;padding:5px 6px;border-bottom:0.5px solid var(--br)}
+.itbl td{padding:9px 6px;border-bottom:0.5px solid var(--br);color:var(--tx);vertical-align:middle}
+.itbl tr:last-child td{border-bottom:none}
+.sbw{width:60px;background:var(--bg2);border-radius:4px;height:5px;display:inline-block;vertical-align:middle;overflow:hidden}
+.sb{height:100%;border-radius:4px}
+.sb-ok{background:#5DCAA5}.sb-low{background:#EF9F27}.sb-out{background:#E24B4A}
+.sp{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px}
+.sp-ok{background:var(--sl);color:var(--s)}.sp-low{background:var(--wl);color:var(--w)}.sp-out{background:var(--dl);color:var(--d)}
+.rstbtn{background:none;border:0.5px solid var(--br2);border-radius:var(--r);padding:3px 8px;font-size:11px;color:var(--tx2);cursor:pointer}
+
+/* REPORTS */
+
+
+
+/* calendar */
+.cal-wrap{user-select:none;max-width:280px}
+.cal-hdr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.cal-title{flex:1;font-size:12px;font-weight:600;color:var(--tx);text-align:center}
+.cal-nav{width:24px;height:24px;border-radius:50%;border:0.5px solid var(--br2);background:none;cursor:pointer;font-size:14px;color:var(--tx2);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cal-nav:hover{background:var(--bg2)}
+.cal-today{padding:3px 9px;font-size:10px;font-weight:500;border-radius:20px;border:1px solid var(--br2);background:none;color:var(--tx2);cursor:pointer}
+.cal-today:hover{border-color:var(--a);color:var(--a)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.cal-dow{font-size:9px;font-weight:600;color:var(--tx3);text-align:center;padding:2px 0;text-transform:uppercase}
+.cal-day{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:11px;border-radius:50%;cursor:pointer;color:var(--tx);transition:all .15s;position:relative}
+.cal-day:hover:not(.cal-empty):not(.cal-sel):not(.cal-range-mid){background:var(--bg2)}
+.cal-day.cal-empty{cursor:default}
+.cal-day.cal-today-dot::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--a)}
+.cal-day.cal-sel{background:var(--a);color:#fff;font-weight:600}
+.cal-day.cal-has-data{font-weight:600;color:var(--a)}
+.cal-day.cal-has-data.cal-sel{color:#fff}
+.cal-day.cal-other-month{color:var(--tx3)}
+.cal-day.cal-range-start{background:var(--a);color:#fff;border-radius:50% 0 0 50%}
+.cal-day.cal-range-end{background:var(--a);color:#fff;border-radius:0 50% 50% 0}
+.cal-day.cal-range-mid{background:var(--al);color:var(--at);border-radius:0}
+.cal-day.cal-range-start.cal-range-end{border-radius:50%}
+/* month/year grid */
+.cal-my-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cal-my-item{padding:8px 4px;text-align:center;font-size:12px;border-radius:var(--r);cursor:pointer;color:var(--tx);transition:all .15s;border:1.5px solid transparent}
+.cal-my-item:hover{background:var(--bg2)}
+.cal-my-item.cal-my-sel{background:var(--a);color:#fff;font-weight:600;border-color:var(--a)}
+.cal-my-item.cal-my-has{font-weight:600;color:var(--a)}
+.cal-my-item.cal-my-has.cal-my-sel{color:#fff}
+/* range quick presets */
+.range-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rp-btn{padding:5px 12px;font-size:11px;font-weight:500;border-radius:20px;border:1px solid var(--br2);background:none;color:var(--tx2);cursor:pointer;transition:all .15s}
+.rp-btn:hover{border-color:var(--a);color:var(--a)}
+.range-row{display:flex;align-items:center;gap:8px}
+.rpt-range-input{padding:7px 12px;font-size:12px;border:1px solid var(--br2);border-radius:var(--r);background:var(--bg);color:var(--tx);outline:none;flex:1}
+.rpt-range-input:focus{border-color:var(--a)}
+
+
+/* credit bills */
+.cr-card{background:var(--bg);border:0.5px solid var(--br);border-radius:var(--rl);margin-bottom:10px;overflow:hidden;transition:box-shadow .15s}
+.cr-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.cr-card-hdr{display:flex;align-items:flex-start;justify-content:space-between;padding:12px 14px 8px}
+.cr-name{font-size:14px;font-weight:600;color:var(--tx)}
+.cr-date{font-size:11px;color:var(--tx2);margin-top:2px}
+.cr-amt{text-align:right}
+.cr-amt-total{font-size:15px;font-weight:700}
+.cr-amt-total.unpaid{color:var(--d)}
+.cr-amt-total.partial{color:var(--w)}
+.cr-amt-total.paid{color:var(--s)}
+.cr-amt-paid{font-size:11px;color:var(--tx2);margin-top:1px}
+.cr-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;margin-bottom:8px}
+.cr-status.unpaid{background:var(--dl);color:var(--d)}
+.cr-status.partial{background:var(--wl);color:var(--w)}
+.cr-status.paid{background:var(--sl);color:var(--s)}
+.cr-items{padding:0 14px 8px;font-size:11px;color:var(--tx2);line-height:1.7;border-top:0.5px solid var(--br);padding-top:8px}
+.cr-actions{display:flex;gap:8px;padding:10px 14px;border-top:0.5px solid var(--br);background:var(--bg2)}
+.cr-pay-btn{flex:1;padding:8px;background:var(--a);color:#fff;border:none;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer}
+.cr-pay-btn:hover{background:var(--ad)}
+.cr-partial-btn{padding:8px 14px;background:none;border:1px solid var(--br2);border-radius:var(--r);font-size:12px;color:var(--tx2);cursor:pointer}
+.cr-partial-btn:hover{border-color:var(--a);color:var(--a)}
+.cr-del-btn{padding:8px 12px;background:none;border:1px solid #F8D7D7;border-radius:var(--r);font-size:12px;color:var(--d);cursor:pointer}
+.cr-del-btn:hover{background:var(--dl)}
+.cr-empty{text-align:center;padding:48px 20px;color:var(--tx2)}
+.cr-empty-ico{font-size:40px;margin-bottom:12px}
+
+.rpt-chip{padding:6px 14px;font-size:12px;font-weight:500;border-radius:20px;border:1.5px solid var(--br2);background:none;color:var(--tx2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.rpt-chip:hover{border-color:var(--a);color:var(--a)}
+.rpt-chip.active{background:var(--a);border-color:var(--a);color:#fff}
+.rpt-nav{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:var(--r);padding:4px 6px;flex:1}
+.rpt-nav-btn{width:28px;height:28px;border-radius:50%;border:none;background:none;cursor:pointer;font-size:14px;color:var(--tx2);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.rpt-nav-btn:hover{background:var(--br)}
+.rpt-nav-label{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--tx);cursor:pointer;white-space:nowrap}
+.rpt-nav-label:hover{color:var(--a)}
+.rpt-today-btn{padding:5px 12px;font-size:11px;font-weight:500;border-radius:20px;border:1.5px solid var(--br2);background:none;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.rpt-today-btn:hover{border-color:var(--a);color:var(--a)}
+.rpt-range-wrap{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+.rpt-range-input{padding:5px 10px;font-size:12px;border:1px solid var(--br2);border-radius:var(--r);background:var(--bg);color:var(--tx);outline:none;transition:border-color .15s;flex:1;min-width:110px}
+.rpt-range-input:focus{border-color:var(--a)}
+.rpt-range-go{padding:6px 14px;font-size:11px;font-weight:600;border-radius:20px;border:none;background:var(--a);color:#fff;cursor:pointer}
+.rpt-period-label{font-size:11px;color:var(--tx2);background:var(--al);color:var(--at);padding:3px 10px;border-radius:20px;font-weight:500}
+
+.rpt-tab{padding:10px 16px;font-size:12px;font-weight:500;color:var(--tx2);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.rpt-tab.active{color:var(--a);border-bottom-color:var(--a)}
+.rpt-tab:hover:not(.active){color:var(--tx)}
+.order-log-row{background:var(--bg);border:0.5px solid var(--br);border-radius:var(--r);padding:10px 12px;margin-bottom:6px}
+.olr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.olr-time{font-size:11px;color:var(--tx2)}
+.olr-total{font-size:13px;font-weight:600;color:var(--tx)}
+.olr-pay{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.olr-pay.cash{background:#EAF3DE;color:#27500A}
+.olr-pay.bank{background:var(--al);color:var(--at)}
+.olr-pay.card{background:var(--sl);color:var(--s)}
+.olr-items{font-size:11px;color:var(--tx2);line-height:1.6}
+.no-data{text-align:center;padding:32px 0;color:var(--tx2);font-size:13px}
+
+.rsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.rsc{background:var(--bg2);border-radius:var(--r);padding:12px}
+.rsl{font-size:11px;color:var(--tx2);margin-bottom:4px}
+.rsv{font-size:20px;font-weight:600;color:var(--tx)}
+.psg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.ps{border-radius:var(--r);padding:10px 6px;text-align:center}
+.ps.cash{background:#EAF3DE}.ps.bank{background:var(--al)}.ps.card{background:var(--sl)}
+.ps .pl{font-size:10px;font-weight:600;margin-bottom:3px}
+.ps.cash .pl{color:#3B6D11}.ps.bank .pl{color:var(--at)}.ps.card .pl{color:var(--s)}
+.ps .pv{font-size:13px;font-weight:600}
+.ps.cash .pv{color:#27500A}.ps.bank .pv{color:#26215C}.ps.card .pv{color:var(--s)}
+.ps .pc{font-size:10px;margin-top:2px}
+.ps.cash .pc{color:#3B6D11}.ps.bank .pc{color:var(--a)}.ps.card .pc{color:var(--s)}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.blbl{font-size:11px;color:var(--tx2);width:80px;flex-shrink:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btrack{flex:1;background:var(--bg2);border-radius:4px;height:18px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;background:#7F77DD;display:flex;align-items:center;padding-left:6px;font-size:10px;color:#3C3489;font-weight:600}
+.bfill.t{background:#5DCAA5;color:var(--s)}
+
+/* LOW ALERT */
+.la{background:var(--wl);border:0.5px solid #EF9F27;border-radius:var(--r);padding:9px 12px;margin-bottom:10px;font-size:12px;color:var(--w);flex-shrink:0;display:none}
+.la.on{display:block}
+
+/* RESTRICTED */
+.res{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px}
+
+/* MODALS */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:16px}
+.moverlay.on{display:flex}
+.mbox{background:var(--bg);border-radius:var(--rl);padding:24px 22px;width:100%;max-width:300px;border:0.5px solid var(--br)}
+.mtitle{font-size:15px;font-weight:600;text-align:center;color:var(--tx);margin-bottom:4px}
+.msub{font-size:12px;color:var(--tx2);text-align:center;margin-bottom:14px;line-height:1.5}
+.mline{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.mgrand{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--tx);border-top:0.5px solid var(--br);padding-top:8px;margin:4px 0 8px}
+.mpb{text-align:center;margin-bottom:14px}
+.mpb span{display:inline-block;font-size:11px;font-weight:600;padding:4px 14px;border-radius:20px}
+.mpb.cash span{background:#EAF3DE;color:#27500A}
+.mpb.bank span{background:var(--al);color:var(--at)}
+.mpb.card span{background:var(--sl);color:var(--s)}
+.mok{width:100%;padding:11px;background:var(--a);color:#fff;border:none;border-radius:var(--rl);font-size:13px;font-weight:600;cursor:pointer}
+.macts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.mkp{padding:10px;background:none;border:0.5px solid var(--br2);border-radius:var(--r);font-size:13px;color:var(--tx2);cursor:pointer}
+.mcd{padding:10px;background:#D93025;border:none;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;cursor:pointer}
+.rinput{width:100%;padding:9px 12px;border:0.5px solid var(--br2);border-radius:var(--r);font-size:14px;background:var(--bg);color:var(--tx);margin-bottom:14px;outline:none}
+/* delete preview */
+.dp{max-height:140px;overflow-y:auto;margin-bottom:12px;border:0.5px solid var(--br);border-radius:var(--r)}
+.dpi{display:flex;align-items:center;gap:7px;padding:7px 11px;border-bottom:0.5px solid var(--br);font-size:12px;color:var(--tx)}
+.dpi:last-child{border-bottom:none}
+.dpi .di{font-size:14px;width:20px;text-align:center;flex-shrink:0}
+.dpi .dp2{margin-left:auto;font-size:11px;color:var(--tx2);white-space:nowrap}
+
+
+.add-item-btn{display:flex;align-items:center;gap:5px;padding:6px 14px;font-size:12px;font-weight:600;border-radius:var(--r);border:none;background:var(--a);color:#fff;cursor:pointer;white-space:nowrap;transition:background .15s}
+.add-item-btn:hover{background:var(--ad)}
+.mhdr-btns{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-row label{font-size:12px;font-weight:500;color:var(--tx2)}
+.form-row input,.form-row select{width:100%;padding:9px 12px;border:1px solid var(--br);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--tx);outline:none;transition:border-color .15s}
+.form-row input:focus,.form-row select:focus{border-color:var(--a)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.form-row-2 .form-row{margin-bottom:0}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.emo-btn{font-size:20px;width:36px;height:36px;border-radius:var(--r);border:1.5px solid var(--br);background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.emo-btn.sel{border-color:var(--a);background:var(--al)}
+
+
+/* image upload */
+.img-upload-area{border:2px dashed var(--br2);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;transition:all .15s;position:relative;background:var(--bg2)}
+.img-upload-area:hover{border-color:var(--a);background:var(--al)}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-preview{width:100%;height:120px;object-fit:cover;border-radius:var(--r);display:none;margin-top:8px;background:var(--bg2)}
+.img-upload-hint{font-size:12px;color:var(--tx2);pointer-events:none}
+.img-upload-hint span{font-size:20px;display:block;margin-bottom:4px}
+/* item card image */
+.ic-img{width:100%;height:72px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block;background:var(--bg2)}
+.ic-img-placeholder{width:100%;height:72px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:2px;background:var(--bg2);border-radius:8px}
+
+/* SVG icons */
+.rb-can{display:block;width:26px;height:26px;margin:0 auto 6px}
+.wb-svg{display:block;width:20px;height:30px;margin:0 auto 5px}
+
+/* MOBILE */
+.bottom-nav{display:none;background:var(--bg);border-top:0.5px solid var(--br);flex-shrink:0}
+.bn-grid{display:grid;grid-template-columns:repeat(6,1fr)}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;cursor:pointer;gap:3px;font-size:10px;color:var(--tx2);border:none;background:none;font-family:inherit}
+.bn-item.active{color:var(--a)}
+.bn-item.locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.fab{display:none;position:fixed;bottom:70px;right:16px;background:var(--a);color:#fff;border:none;border-radius:50px;padding:12px 18px;font-size:13px;font-weight:600;cursor:pointer;z-index:200;align-items:center;gap:8px}
+.fab-count{background:#fff;color:var(--a);border-radius:20px;font-size:11px;font-weight:700;padding:2px 7px;min-width:20px;text-align:center}
+.odrawer{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:0.5px solid var(--br);border-radius:16px 16px 0 0;z-index:300;max-height:88vh;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .3s ease}
+.odrawer.open{transform:translateY(0)}
+@media(max-width:600px){.moverlay.on{align-items:flex-end;padding:0}.mbox{border-radius:16px 16px 0 0;max-width:100%!important;margin:0}}
+.dhandle{width:36px;height:4px;background:var(--br2);border-radius:4px;margin:10px auto 0}
+.dhdr{padding:10px 16px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:0.5px solid var(--br)}
+.dclose{background:none;border:none;color:var(--tx2);cursor:pointer;font-size:20px;display:flex;align-items:center}
+.ditems{flex:1;overflow-y:auto;padding:8px 16px}
+.dfooter{padding:12px 16px;border-top:0.5px solid var(--br);flex-shrink:0}
+
+@media(max-width:900px){.opanel{width:220px}}
+
+/* ══════════════════════════════
+   MOBILE — ≤600px
+══════════════════════════════ */
+@media(max-width:600px){
+  /* hide desktop elements */
+  .topbar{display:none!important}
+  .opanel{display:none!important}
+
+  /* show mobile elements */
+  .bottom-nav{display:block!important}
+  .fab{display:flex!important}
+  .odrawer{display:flex!important}
+
+  /* full-screen app */
+  .app{height:100dvh}
+  .main{height:calc(100dvh - 50px - 56px)} /* subtract mobile topbar + bottom nav */
+
+  /* mobile topbar */
+  .mobile-topbar{display:flex!important}
+
+  /* tabs — full bleed, no side padding */
+  .tab{padding:10px 10px 80px} /* bottom pad for FAB */
+  .tab.on{display:flex;flex-direction:column}
+
+  /* items grid — 3 columns on phone */
+  .igrid{grid-template-columns:repeat(3,1fr);gap:7px}
+  .ic{padding:8px 6px}
+  .iname{font-size:11px}
+  .iprc{font-size:11px}
+  .ic-img{height:56px}
+  .ic-img-placeholder{height:56px;font-size:22px}
+
+  /* category bar */
+  .cbar{gap:5px}
+  .cb{padding:8px 4px}
+  .cb .ci{font-size:16px}
+  .cb .cl{font-size:10px}
+
+  /* tables grid */
+  .tgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+
+  /* menu list rows */
+  .mrow{padding:8px 10px;gap:6px}
+  .mnm{font-size:12px}
+  .pval{font-size:11px;min-width:40px}
+  .pedbtn{padding:2px 5px;font-size:10px}
+  .sdel{padding:3px 6px;font-size:11px}
+
+  /* reports — full width calendar */
+  .cal-wrap{max-width:100%}
+  .cal-day{width:36px;height:36px;font-size:12px}
+  .rpt-chip{padding:5px 10px;font-size:11px}
+
+  /* credit cards */
+  .cr-card-hdr{flex-wrap:wrap;gap:6px}
+  .cr-actions{flex-wrap:wrap;gap:6px}
+  .cr-pay-btn{min-width:120px}
+
+  /* modals — full width on mobile */
+  .mbox{max-width:100%!important;border-radius:var(--rl) var(--rl) 0 0;margin:0}
+  .moverlay{align-items:flex-end!important;padding:0!important}
+
+  /* order drawer */
+  .odrawer{max-height:92dvh}
+
+  /* report export buttons — stack */
+  .rpt-export-wrap{flex-direction:column!important;gap:6px!important;width:100%}
+  .rpt-export-wrap button{width:100%;justify-content:center}
+
+  /* fab — bigger tap target */
+  .fab{bottom:65px;right:14px;padding:13px 20px;font-size:14px}
+
+  /* inventory table — responsive */
+  .itbl{font-size:11px}
+  .itbl th,.itbl td{padding:6px 4px}
+
+  /* stats grid */
+  .rsgrid{grid-template-columns:repeat(2,1fr)}
+  .stgrid{grid-template-columns:repeat(2,1fr)}
+  .sgrid{grid-template-columns:repeat(3,1fr)}
+
+  /* login card */
+  .lcard{padding:24px 18px}
+  .ltitle{font-size:20px}
+  .rbtns{gap:8px}
+  .rbtn{padding:12px 6px}
+
+  /* low alert */
+  .la{font-size:11px}
+
+  /* fab-bar (multi select) — scrollable */
+  .fab-bar{overflow-x:auto;flex-wrap:nowrap}
+  .fab-bar::-webkit-scrollbar{display:none}
+}
+
+
+/* ── PWA Install Banner ── */
+.pwa-banner{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--a);
+  color:#fff;
+  padding:14px 16px 20px;
+  z-index:9999;
+  align-items:center;
+  gap:12px;
+  animation:slideUp .3s ease;
+  border-radius:16px 16px 0 0;
+  box-shadow:0 -4px 20px rgba(0,0,0,.2);
+}
+.pwa-banner.show{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pwa-banner-ico{font-size:32px;flex-shrink:0}
+.pwa-banner-text{flex:1}
+.pwa-banner-title{font-size:14px;font-weight:700;margin-bottom:2px}
+.pwa-banner-sub{font-size:12px;opacity:.85;line-height:1.4}
+.pwa-banner-btn{padding:9px 18px;background:#fff;color:var(--a);border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.pwa-banner-close{position:absolute;top:10px;right:14px;background:none;border:none;color:rgba(255,255,255,.7);font-size:18px;cursor:pointer;padding:2px}
+
+/* iOS install guide */
+.ios-guide{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--bg);
+  border-radius:16px 16px 0 0;
+  padding:20px 18px 32px;
+  z-index:9999;
+  box-shadow:0 -4px 24px rgba(0,0,0,.18);
+  border-top:0.5px solid var(--br);
+}
+.ios-guide.show{display:block}
+.ios-guide-title{font-size:15px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.ios-guide-sub{font-size:12px;color:var(--tx2);margin-bottom:16px}
+.ios-steps{display:flex;flex-direction:column;gap:10px}
+.ios-step{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg2);border-radius:var(--r)}
+.ios-step-num{width:26px;height:26px;border-radius:50%;background:var(--a);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ios-step-text{font-size:13px;color:var(--tx);line-height:1.4}
+.ios-step-text b{color:var(--a)}
+.ios-guide-close{width:100%;margin-top:16px;padding:12px;background:none;border:1.5px solid var(--br2);border-radius:var(--rl);font-size:14px;font-weight:600;color:var(--tx2);cursor:pointer}
+.ios-arrow{display:inline-block;font-size:18px;vertical-align:middle}
+/* safe area inset for notch phones */
+@supports(padding:max(0px)){
+  .pwa-banner,.ios-guide{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .bottom-nav{padding-bottom:env(safe-area-inset-bottom)}
+  .odrawer{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* ── Mobile topbar ── */
+.mobile-topbar{
+  display:none;
+  background:var(--bg);
+  border-bottom:0.5px solid var(--br);
+  height:46px;
+  padding:0 14px;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.mobile-topbar-title{font-size:15px;font-weight:700;color:var(--tx)}
+.mobile-topbar-right{display:flex;align-items:center;gap:8px}
+.mob-upill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.mob-upill.adm{background:var(--a);color:#fff}
+.mob-upill.stf{background:var(--sl);color:var(--s)}
+.mob-logout{background:none;border:0.5px solid var(--br2);border-radius:var(--r);padding:4px 10px;font-size:11px;color:var(--tx2);cursor:pointer}
+
+/* ── Bottom nav — 6 items ── */
+.bn-grid{grid-template-columns:repeat(6,1fr)}
+@media(max-width:600px){
+  .bn-grid{grid-template-columns:repeat(6,1fr)}
+  .bn-item{padding:6px 2px;font-size:9px}
+  .bn-item i{font-size:20px!important}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script type="application/json" id="manifest-data">
+{
+  "name": "Sipza Cafe POS",
+  "short_name": "Sipza POS",
+  "description": "Sipza Cafe Point of Sale System",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#534AB7",
+  "theme_color": "#534AB7",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23534AB7'/%3E%3Ctext y='.85em' font-size='380' x='50%25' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+</script>
+<script>
+// Inject manifest dynamically
+(function(){
+  try{
+    const data = document.getElementById('manifest-data').textContent;
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest'; link.href = url;
+    document.head.appendChild(link);
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="LW">
+  <div class="lcard">
+    <div class="llogo">☕</div>
+    <div class="ltitle">Sipza Cafe</div>
+    <div class="lsub">Point of Sale System v2.0</div>
+    <div class="rbtns">
+      <div class="rbtn sel" id="rA" onclick="sR('admin')"><span class="rico">👑</span><span class="rlbl">Admin</span></div>
+      <div class="rbtn" id="rS" onclick="sR('receptionist')"><span class="rico">🧑‍💼</span><span class="rlbl">Receptionist</span></div>
+    </div>
+    <div class="lerr" id="LE">Incorrect password. Please try again.</div>
+    <div class="lf">
+      <label>Password</label><input type="password" id="lp" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()"/>
+    </div>
+    <button class="lbtn" onclick="login()">Login</button>
+    
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="APP">
+  <div class="topbar">
+    <button class="nt active" id="nt-order" onclick="go('order')">☕ Order</button>
+    <button class="nt" id="nt-tables" onclick="go('tables')">🪑 Tables</button>
+    <button class="nt" id="nt-menu" onclick="go('menu')">📋 Menu</button>
+    <button class="nt" id="nt-inventory" onclick="go('inventory')">📦 Inventory</button>
+    <button class="nt" id="nt-reports" onclick="go('reports')">📊 Reports</button>
+        <button class="nt" id="nt-credit" onclick="go('credit')">💳 Credit <span id="credit-badge" style="display:none;background:#D93025;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:20px;margin-left:2px">0</span></button>
+    <span class="sbadge" id="SB">✓ Synced</span>
+    <div class="ml-auto">
+      <span class="upill" id="UP"></span>
+      <button class="lout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="ca">
+      <!-- ORDER -->
+      <div class="tab on" id="tab-order">
+        <div class="la" id="LA"></div>
+        <div class="cbar">
+          <div class="cb on" id="cat-drinks" onclick="sCat('drinks')"><span class="ci">☕</span><span class="cl">Coffee &amp; Drinks</span></div>
+          <div class="cb" id="cat-food" onclick="sCat('food')"><span class="ci">🥐</span><span class="cl">Food &amp; Snacks</span></div>
+          <div class="cb" id="cat-bag" onclick="sCat('bag')"><span class="ci">🛍️</span><span class="cl">Plastic Bag</span></div>
+        </div>
+        <div class="iscroll"><div class="igrid" id="IG"></div></div>
+      </div>
+      <!-- TABLES -->
+      <div class="tab" id="tab-tables">
+        <div class="stitle">Select a table</div>
+        <div class="tgrid" id="TG"></div>
+      </div>
+      <!-- MENU -->
+      <div class="tab" id="tab-menu" style="flex-direction:column">
+        <div id="mAdminView" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="mhdr">
+            <span class="stitle" style="margin:0">Menu items</span>
+            <div class="mhdr-btns">
+              <button class="add-item-btn" onclick="openAddItem()">＋ Add item</button>
+              <button class="sel-trigger" id="ST" onclick="togSel()">☑ Select to remove</button>
+            </div>
+          </div>
+          <!-- fab action bar -->
+          <div class="fab-bar" id="FAB">
+            <span class="fab-info" id="FI"><b>0</b> selected</span>
+            <button class="fab-btn" onclick="selAll()">Select all</button>
+            <button class="fab-btn" onclick="deselAll()">Clear</button>
+            <button class="fab-btn fab-del" id="FD" onclick="openDelModal()" disabled>🗑 Remove selected</button>
+            <button class="fab-btn" onclick="exitSel()">✕ Done</button>
+          </div>
+          <div class="mlist" id="ML"></div>
+        </div>
+        <div class="res" id="mRestView" style="display:none">
+          <div style="font-size:44px;margin-bottom:14px">🔒</div>
+          <div style="font-size:16px;font-weight:600;color:var(--tx);margin-bottom:6px">Access restricted</div>
+          <div style="font-size:13px;color:var(--tx2)">Menu and price editing is available to Admin only.</div>
+        </div>
+      </div>
+
+      <!-- CREDIT BILLS -->
+      <div class="tab" id="tab-credit" style="padding:0;flex-direction:column">
+        <!-- header -->
+        <div style="background:var(--bg);border-bottom:0.5px solid var(--br);padding:12px 14px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--tx)">Credit Bills</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px" id="cr-summary">No unpaid bills</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:18px;font-weight:700;color:var(--d)" id="cr-total-amt">MVR 0.00</div>
+            <div style="font-size:10px;color:var(--tx2)">total outstanding</div>
+          </div>
+        </div>
+        <!-- filter chips -->
+        <div style="display:flex;gap:6px;padding:10px 14px;border-bottom:0.5px solid var(--br);flex-shrink:0;background:var(--bg)">
+          <button class="rpt-chip active" id="cr-chip-all" onclick="filterCredit('all')">All</button>
+          <button class="rpt-chip" id="cr-chip-unpaid" onclick="filterCredit('unpaid')">Unpaid</button>
+          <button class="rpt-chip" id="cr-chip-partial" onclick="filterCredit('partial')">Partial</button>
+          <button class="rpt-chip" id="cr-chip-paid" onclick="filterCredit('paid')">Paid</button>
+        </div>
+        <!-- list -->
+        <div style="flex:1;overflow-y:auto;padding:12px 14px" id="cr-list"></div>
+      </div>
+      <!-- INVENTORY -->
+      <div class="tab" id="tab-inventory">
+        <div id="iAdminView">
+          <div class="stitle">Stock overview</div>
+          <div class="sgrid">
+            <div class="scard"><div class="sv" id="iT">0</div><div class="sl">Total items</div></div>
+            <div class="scard"><div class="sv" id="iL" style="color:var(--w)">0</div><div class="sl">Low stock</div></div>
+            <div class="scard"><div class="sv" id="iO" style="color:var(--d)">0</div><div class="sl">Out of stock</div></div>
+          </div>
+          <table class="itbl"><thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Level</th><th>Status</th><th></th></tr></thead><tbody id="IB"></tbody></table>
+        </div>
+        <div class="res" id="iRestView" style="display:none">
+          <div style="font-size:44px;margin-bottom:14px">🔒</div>
+          <div style="font-size:16px;font-weight:600;color:var(--tx);margin-bottom:6px">Access restricted</div>
+          <div style="font-size:13px;color:var(--tx2)">Inventory management is available to Admin only.</div>
+        </div>
+      </div>
+      <!-- REPORTS -->
+      <div class="tab" id="tab-reports" style="padding:0">
+        <!-- calendar picker header -->
+        <div style="background:var(--bg);border-bottom:0.5px solid var(--br);flex-shrink:0">
+          <!-- top bar: mode chips + export -->
+          <div style="display:flex;align-items:center;gap:6px;padding:10px 14px 0">
+            <button class="rpt-chip active" id="chip-daily" onclick="setRptPeriod('daily')">📅 Day</button>
+            <button class="rpt-chip" id="chip-monthly" onclick="setRptPeriod('monthly')">🗓 Month</button>
+            <button class="rpt-chip" id="chip-yearly" onclick="setRptPeriod('yearly')">📆 Year</button>
+            <button class="rpt-chip" id="chip-range" onclick="setRptPeriod('range')">↔ Range</button>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="rpt-period-label" id="rpt-match-count"></span>
+              <div class="rpt-export-wrap" style="display:flex;gap:6px">
+              <button onclick="exportSalesReport()" style="display:flex;align-items:center;gap:5px;padding:6px 13px;background:#1D6F42;color:#fff;border:none;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">⬇ Sales Report</button>
+              <button onclick="exportTaxLiability()" style="display:flex;align-items:center;gap:5px;padding:6px 13px;background:#1F5FA6;color:#fff;border:none;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">⬇ Tax Liability</button>
+              </div>
+            </div>
+          </div>
+          <!-- calendar / range area -->
+          <div id="rpt-cal-area" style="padding:10px 14px 12px"></div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:12px">
+          <!-- summary cards -->
+          <div class="rsgrid" id="rpt-cards"></div>
+          <!-- payment breakdown -->
+          <div class="stitle" style="margin-bottom:8px">Payment breakdown</div>
+          <div class="psg" id="rpt-pay"></div>
+          <!-- top sellers -->
+          <div class="stitle" style="margin-bottom:8px">Top sellers</div>
+          <div id="rpt-sellers"></div>
+          <!-- order log -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;margin-top:4px">
+            <span class="stitle" style="margin:0">Order log</span>
+            <span id="rpt-log-count" style="font-size:11px;color:var(--tx2)"></span>
+          </div>
+          <div id="rpt-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER PANEL -->
+    <div class="opanel">
+      <div class="ohdr">
+        <span class="otitle">Current order</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="xcbtn" id="XC" onclick="pCancel()">🗑 Cancel</button>
+          <span class="tbadge" id="TB" onclick="go('tables')">No table</span>
+        </div>
+      </div>
+      <div class="oiwrap" id="OI"><div class="em">🪑<br><small>Select a table first,<br>then tap items to add</small></div></div>
+      <div class="ofooter">
+        <div class="trow"><span>Subtotal</span><span id="SUB">MVR 0.00</span></div>
+        <div class="grow">
+          <div style="display:flex;align-items:center;gap:6px">
+            <label class="tgl"><input type="checkbox" id="GT" onchange="togGST(this.checked)"><span class="tsl"></span></label>
+            <span style="font-size:12px" id="GL">GST (8%) — Off</span>
+          </div>
+          <span id="GA">—</span>
+        </div>
+        <div class="trow gd"><span>Total</span><span id="TOT">MVR 0.00</span></div>
+        <button class="chgbtn" id="CB" onclick="openBillModal()" disabled>🧾 Create Bill</button>
+      </div>
+    </div>
+  </div>
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bn-grid">
+      <button class="bn-item active" id="bn-order" onclick="go('order')"><i class="ti ti-coffee" style="font-size:22px"></i>Order</button>
+      <button class="bn-item" id="bn-tables" onclick="go('tables')"><i class="ti ti-armchair" style="font-size:22px"></i>Tables</button>
+      <button class="bn-item" id="bn-menu" onclick="go('menu')"><i class="ti ti-menu-2" style="font-size:22px"></i>Menu</button>
+      <button class="bn-item" id="bn-inventory" onclick="go('inventory')"><i class="ti ti-package" style="font-size:22px"></i>Stock</button>
+      <button class="bn-item" id="bn-reports" onclick="go('reports')"><i class="ti ti-chart-bar" style="font-size:22px"></i>Reports</button>
+      <button class="bn-item" id="bn-credit" onclick="go('credit')"><i class="ti ti-credit-card" style="font-size:22px"></i>Credit</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB + DRAWER (mobile) -->
+<button class="fab" id="FAB2" onclick="togDrawer()"><i class="ti ti-shopping-cart"></i> Order <span class="fab-count" id="FC">0</span></button>
+<div class="odrawer" id="OD">
+  <div class="dhandle"></div>
+  <div class="dhdr">
+    <span style="font-size:14px;font-weight:600;color:var(--tx)">Current order</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="xcbtn" id="XCM" onclick="pCancel()">🗑</button>
+      <span class="tbadge" id="TBM" onclick="go('tables');closeDrawer()">No table</span>
+      <button class="dclose" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+    </div>
+  </div>
+  <div class="ditems" id="DI"><div class="em">🪑<br><small>Select a table first</small></div></div>
+  <div class="dfooter">
+    <div class="trow"><span>Subtotal</span><span id="SUBM">MVR 0.00</span></div>
+    <div class="grow">
+      <div style="display:flex;align-items:center;gap:6px">
+        <label class="tgl"><input type="checkbox" id="GTM" onchange="togGST(this.checked)"><span class="tsl"></span></label>
+        <span style="font-size:12px" id="GLM">GST (8%) — Off</span>
+      </div>
+      <span id="GAM">—</span>
+    </div>
+    <div class="trow gd"><span>Total</span><span id="TOTM">MVR 0.00</span></div>
+    <div class="pmgrid">
+      <div class="pm" id="pm-cashM" onclick="sPay('cash')">💵 Cash</div>
+      <div class="pm" id="pm-bankM" onclick="sPay('bank')">🏦 Bank</div>
+      <div class="pm" id="pm-cardM" onclick="sPay('card')">💳 Card</div>
+    </div>
+    <button class="chgbtn" id="CBM" onclick="charge()" disabled>Charge MVR 0.00</button>
+            <button class="chgbtn" id="CBcreditM" onclick="openCreditCharge()" style="margin-top:6px;background:none;border:1.5px solid var(--d);color:var(--d)" disabled>📋 Add to Credit</button>
+  </div>
+</div>
+
+<!-- RECEIPT -->
+<!-- BILL MODAL -->
+<div class="moverlay" id="MO_bill">
+  <div class="mbox" style="max-width:340px;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div class="mtitle" style="text-align:left">🧾 Sipza Cafe</div>
+      <span style="font-size:11px;color:var(--tx2)" id="bill-date"></span>
+    </div>
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:12px" id="bill-table"></div>
+    <!-- items -->
+    <div id="bill-items" style="border-top:0.5px solid var(--br);border-bottom:0.5px solid var(--br);padding:8px 0;margin-bottom:8px"></div>
+    <!-- totals -->
+    <div id="bill-gst-row" style="display:none" class="mline"><span>GST (8%)</span><span id="bill-gst"></span></div>
+    <div class="mgrand" style="margin-bottom:14px"><span>Total</span><span id="bill-total"></span></div>
+    <!-- customer name -->
+    <div style="margin-bottom:12px">
+      <label style="font-size:11px;font-weight:500;color:var(--tx2);display:block;margin-bottom:4px">Customer name <span style="color:var(--tx3)">(optional)</span></label>
+      <input type="text" id="bill-cust" placeholder="e.g. Ahmed, Table 2..." style="width:100%;padding:8px 11px;border:1px solid var(--br);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--tx);outline:none"/>
+    </div>
+    <!-- action buttons -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <button class="mkp" onclick="closeM('MO_bill')" style="padding:10px">✕ Cancel</button>
+      <button onclick="saveBillUnpaid()" style="padding:10px;background:var(--wl);border:1.5px solid var(--w);border-radius:var(--r);font-size:13px;font-weight:600;color:var(--w);cursor:pointer">📋 Save Unpaid</button>
+    </div>
+    <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--tx2);text-align:center">— or pay now —</div>
+    <div class="pmgrid" style="margin-bottom:8px">
+      <div class="pm" id="bill-pm-cash" onclick="selBillPay('cash')">💵 Cash</div>
+      <div class="pm" id="bill-pm-bank" onclick="selBillPay('bank')">🏦 Bank</div>
+      <div class="pm" id="bill-pm-card" onclick="selBillPay('card')">💳 Card</div>
+    </div>
+    <button class="chgbtn" id="bill-pay-btn" onclick="payBillNow()" disabled>Pay Now</button>
+  </div>
+</div>
+
+<!-- PAID RECEIPT MODAL -->
+<div class="moverlay" id="MO_r">
+  <div class="mbox">
+    <div style="text-align:center;font-size:28px;margin-bottom:6px">✅</div>
+    <div class="mtitle">Payment Received</div>
+    <div class="msub" id="RD"></div>
+    <div id="RL"></div>
+    <div id="RG" style="display:none" class="mline"><span>GST (8%)</span><span id="RGv"></span></div>
+    <div class="mgrand"><span>Total Paid</span><span id="RT"></span></div>
+    <div class="mpb" id="RPB"><span id="RPL"></span></div>
+    <button class="mok" onclick="closeReceipt()">New order ✓</button>
+  </div>
+</div>
+<!-- CANCEL ORDER -->
+<div class="moverlay" id="MO_c"><div class="mbox"><div style="font-size:36px;text-align:center;margin-bottom:10px">🗑️</div><div class="mtitle">Cancel order?</div><div class="msub">Remove all <span id="CC"></span>?</div><div class="macts"><button class="mkp" onclick="closeM('MO_c')">Keep order</button><button class="mcd" onclick="confirmCancel()">Yes, cancel</button></div></div></div>
+<!-- DELETE ITEMS -->
+<div class="moverlay" id="MO_d"><div class="mbox"><div style="font-size:36px;text-align:center;margin-bottom:8px">🗑️</div><div class="mtitle" id="DT">Remove items?</div><div class="msub">Removed from menu, inventory &amp; active orders permanently.</div><div class="dp" id="DP"></div><div class="macts"><button class="mkp" onclick="closeM('MO_d')">Keep items</button><button class="mcd" onclick="confirmDel()">Yes, remove</button></div></div></div>
+<!-- RESTOCK -->
+<div class="moverlay" id="MO_rst"><div class="mbox"><div class="mtitle" id="RT2">Restock</div><div class="msub" id="RD2"></div><input type="number" class="rinput" id="RQ" min="1" value="10"/><div class="macts"><button class="mkp" onclick="closeM('MO_rst')">Cancel</button><button class="mok" onclick="confirmRestock()">Add stock</button></div></div></div>
+
+<script>
+const USERS={admin:{pass:'admin123',role:'admin'},staff:{pass:'staff123',role:'receptionist'}};
+const GST_RATE=0.08;
+let role=null,selR='admin',gstOn=false,cat='drinks',tbl=null,pay=null;
+let ord={},sales={},rstId=null;
+let pStats={cash:{t:0,c:0},bank:{t:0,c:0},card:{t:0,c:0}};
+let completedOrders=[];
+let selMode=false,selIds=new Set(),pendDel=null;
+let selEmo='☕';
+
+const RB=`<svg class="rb-can" viewBox="0 0 28 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cg7" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#b0b8c8"/><stop offset="30%" style="stop-color:#1a3a8f"/><stop offset="70%" style="stop-color:#1a3a8f"/><stop offset="100%" style="stop-color:#b0b8c8"/></linearGradient><linearGradient id="tg7" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#888"/><stop offset="50%" style="stop-color:#ccc"/><stop offset="100%" style="stop-color:#888"/></linearGradient></defs><rect x="3" y="6" width="22" height="36" rx="4" fill="url(#cg7)"/><rect x="3" y="36" width="22" height="6" rx="4" fill="#b0b8c8"/><polygon points="3,20 25,14 25,20 3,26" fill="#c0392b" opacity=".9"/><ellipse cx="14" cy="6" rx="11" ry="3" fill="url(#tg7)"/><rect x="12" y="3" width="4" height="2" rx="1" fill="#aaa"/><text x="14" y="33" text-anchor="middle" font-size="5" font-weight="bold" fill="#fff" font-family="Arial">RB</text></svg>`;
+const WB=`<svg class="wb-svg" viewBox="0 0 24 44" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wb7" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#c8e8f8;stop-opacity:.7"/><stop offset="40%" style="stop-color:#eaf6fd;stop-opacity:.9"/><stop offset="70%" style="stop-color:#b8dff0;stop-opacity:.7"/><stop offset="100%" style="stop-color:#a0cce0;stop-opacity:.6"/></linearGradient><linearGradient id="wc7" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#8DC63F"/><stop offset="100%" style="stop-color:#5a9e1a"/></linearGradient></defs><rect x="9" y="6" width="6" height="6" rx="1" fill="url(#wb7)" stroke="#a0cce0" stroke-width=".4"/><path d="M6,12 Q4,14 4,16 L4,38 Q4,40 12,40 Q20,40 20,38 L20,16 Q20,14 18,12 Z" fill="url(#wb7)" stroke="#a0cce0" stroke-width=".4"/><path d="M5,22 L5,38 Q5,39 12,39 Q19,39 19,38 L19,22 Z" fill="#b8dff0" opacity=".5"/><rect x="4" y="24" width="16" height="9" rx="1" fill="#f0f0ee" opacity=".95"/><text x="7" y="31" font-size="6" font-weight="900" fill="#5a9e1a" font-family="Arial">T</text><text x="11" y="31" font-size="6" font-weight="900" fill="#f0c020" font-family="Arial">a</text><rect x="8" y="2" width="8" height="5" rx="2" fill="url(#wc7)"/><rect x="6" y="14" width="2" height="18" rx="1" fill="white" opacity=".25"/></svg>`;
+
+const MENU_DEFAULT={
+  drinks:[],
+  food:[],
+  bag:[{id:'b1',n:'Plastic Bag',p:2,ic:'🛍️'}]
+};
+const TABLES=[{n:1,l:'Table 1'},{n:2,l:'Table 2'},{n:3,l:'Table 3'}];
+
+/* ── PERSISTENT STORAGE ── */
+function saveData(){
+  try{
+    localStorage.setItem('sipza_menu', JSON.stringify(M));
+    localStorage.setItem('sipza_inv', JSON.stringify(INV));
+    localStorage.setItem('sipza_credits', JSON.stringify(creditBills));
+    localStorage.setItem('sipza_orderlog', JSON.stringify(orderLog));
+  }catch(e){console.warn('Save failed',e)}
+}
+function loadData(){
+  try{
+    const sm=localStorage.getItem('sipza_menu');
+    const si=localStorage.getItem('sipza_inv');
+    const sc=localStorage.getItem('sipza_credits');
+    const so=localStorage.getItem('sipza_orderlog');
+    if(sm) Object.assign(M, JSON.parse(sm));
+    if(si) Object.assign(INV, JSON.parse(si));
+    if(sc) creditBills.push(...JSON.parse(sc));
+    if(so) orderLog.push(...JSON.parse(so));
+  }catch(e){console.warn('Load failed',e)}
+}
+
+let M=Object.assign({},MENU_DEFAULT,{drinks:[],food:[],bag:[{id:'b1',n:'Plastic Bag',p:2,ic:'🛍️'}]});
+let INV={};
+function initInv(){[...M.drinks,...M.food].forEach(i=>{if(!INV[i.id])INV[i.id]={s:20,m:20}})}
+
+// load persisted data
+loadData();
+initInv();
+
+function fmt(n){return'MVR '+n.toFixed(2)}
+function ss(id){const s=INV[id]?.s;if(s===undefined)return'ok';return s===0?'out':s<=4?'low':'ok'}
+function ico(it){return it.svg||`<div class="iico">${it.ic}</div>`}
+function allI(){return[...M.drinks,...M.food]}
+function flash(){const b=document.getElementById('SB');b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2000)}
+function sync(){rItems();if(document.getElementById('tab-menu').classList.contains('on'))rMenu();if(document.getElementById('tab-inventory').classList.contains('on'))rInv();rOrder();rAlerts();flash()}
+
+function sR(r){selR=r;document.getElementById('rA').className='rbtn'+(r==='admin'?' sel':'');document.getElementById('rS').className='rbtn'+(r==='receptionist'?' sel':'');document.getElementById('lp').value='';document.getElementById('LE').style.display='none';document.getElementById('lp').focus()}
+function login(){
+  const p=document.getElementById('lp').value;
+  const e=document.getElementById('LE');
+  const user=Object.values(USERS).find(u=>u.role===selR&&u.pass===p);
+  if(!user){e.style.display='block';return}
+  e.style.display='none';role=selR;
+  document.getElementById('LW').style.display='none';document.getElementById('APP').classList.add('show');
+  applyRole();rTables();rAlerts();rItems();initReportDate();
+}
+function logout(){
+  role=null;ord={};tbl=null;pay=null;cat='drinks';selMode=false;selIds.clear();closeDrawer();
+  document.getElementById('LW').style.display='flex';document.getElementById('APP').classList.remove('show');
+  document.getElementById('lp').value='';
+}
+function applyRole(){
+  const isA=role==='admin';
+  document.getElementById('UP').textContent=isA?'👑 Admin':'🧑‍💼 Receptionist';
+  document.getElementById('UP').className='upill '+(isA?'up-a':'up-s');
+  const mp=document.getElementById('mob-upill');
+  if(mp){mp.textContent=isA?'👑 Admin':'🧑‍💼 Receptionist';mp.className='mob-upill '+(isA?'adm':'stf');}
+  ['inventory','menu'].forEach(t=>{
+    const nt=document.getElementById('nt-'+t);if(nt)nt.className='nt'+(isA?'':' locked');
+    const bn=document.getElementById('bn-'+t);if(bn)bn.className='bn-item'+(isA?'':' locked');
+  });
+}
+function go(t){
+  if(role==='receptionist'&&(t==='inventory'||t==='menu'))return;
+  if(t!=='menu')exitSel();
+  ['order','tables','menu','inventory','reports','credit'].forEach(x=>{
+    document.getElementById('tab-'+x).className='tab';
+    const nt=document.getElementById('nt-'+x);if(nt)nt.className='nt'+(role==='receptionist'&&(x==='inventory'||x==='menu')?' locked':'');
+    const bn=document.getElementById('bn-'+x);if(bn)bn.className='bn-item'+(role==='receptionist'&&(x==='inventory'||x==='menu')?' locked':'');
+  });
+  document.getElementById('tab-'+t).className='tab on';
+  const nt=document.getElementById('nt-'+t);if(nt)nt.className='nt active';
+  const bn=document.getElementById('bn-'+t);if(bn)bn.className='bn-item active';
+  if(t==='credit'){renderCredit();}
+  // update mobile topbar title
+  const tabTitles={order:'☕ Order',tables:'🪑 Tables',menu:'📋 Menu',inventory:'📦 Inventory',reports:'📊 Reports',credit:'💳 Credit'};
+  const mtt=document.getElementById('mob-topbar-title');
+  // handled via mobile-topbar-title below
+  const mtEl=document.querySelector('.mobile-topbar-title');
+  if(mtEl)mtEl.textContent=tabTitles[t]||'Sipza Cafe';
+  if(t==='menu'){const isA=role==='admin';document.getElementById('mAdminView').style.display=isA?'flex':'none';document.getElementById('mRestView').style.display=isA?'none':'flex';if(isA)rMenu()}
+  if(t==='inventory'){const isA=role==='admin';document.getElementById('iAdminView').style.display=isA?'block':'none';document.getElementById('iRestView').style.display=isA?'none':'flex';if(isA)rInv()}
+}
+
+function sCat(c){cat=c;['drinks','food','bag'].forEach(x=>document.getElementById('cat-'+x).className='cb'+(x===c?' on':''));rItems()}
+function rItems(){
+  const g=document.getElementById('IG');g.innerHTML='';
+  M[cat].forEach(it=>{
+    const isBag=cat==='bag',st=isBag?'ok':ss(it.id);
+    const d=document.createElement('div');d.className='ic'+(st==='out'?' oos':st==='low'?' low':'')+(it.isNew?' newi':'');
+    let b='';
+    if(it.isNew)b=`<span class="ibadge ib-new">New</span>`;
+    else if(st==='low')b=`<span class="ibadge ib-low">Low</span>`;
+    else if(st==='out')b=`<span class="ibadge ib-out">Out</span>`;
+    const sl=isBag?'':`<div class="istk">${INV[it.id]?.s??0} in stock</div>`;
+    const thumb=it.img?`<img class="ic-img" src="${it.img}" alt="${it.n}"/>`:`<div class="ic-img-placeholder">${it.ic||'☕'}</div>`;
+    d.innerHTML=`${b}${thumb}<div class="iname">${it.n}</div><div class="iprc">${fmt(it.p)}</div>${sl}`;
+    if(st!=='out')d.onclick=()=>addItem(it,isBag);
+    g.appendChild(d);
+  });
+  rAlerts();
+}
+function rAlerts(){
+  const low=allI().filter(i=>ss(i.id)!=='ok');const el=document.getElementById('LA');
+  if(low.length){el.className='la on';el.innerHTML=`⚠️ <b>${low.length} item${low.length>1?'s':''}</b> need restocking: ${low.map(i=>i.n).join(', ')}`}
+  else el.className='la';
+}
+function addItem(it,isBag=false){
+  if(!tbl){go('tables');return}
+  if(!isBag&&(ord[it.id]?.qty||0)>=(INV[it.id]?.s??0))return;
+  if(!ord[it.id])ord[it.id]={...it,qty:0};
+  ord[it.id].qty++;rOrder();
+}
+function cQ(id,d){
+  if(!ord[id])return;const isBag=id.startsWith('b');
+  if(!isBag&&d>0&&ord[id].qty>=(INV[id]?.s??0))return;
+  ord[id].qty+=d;if(ord[id].qty<=0)delete ord[id];rOrder();
+}
+function getSub(){return Object.values(ord).reduce((s,it)=>s+it.p*it.qty,0)}
+function updTots(){
+  const sub=getSub(),gst=gstOn?sub*GST_RATE:0,tot=sub+gst;
+  ['','M'].forEach(x=>{
+    const s=document.getElementById('SUB'+x);const g=document.getElementById('GA'+x);const t=document.getElementById('TOT'+x);
+    if(s)s.textContent=fmt(sub);if(g)g.textContent=gstOn?fmt(gst):'—';if(t)t.textContent=fmt(tot);
+  });
+  updChg();
+}
+function updChg(){
+  const sub=getSub(),tot=sub+(gstOn?sub*GST_RATE:0),rdy=sub>0&&pay;
+  ['CB','CBM'].forEach(id=>{const b=document.getElementById(id);if(!b)return;b.disabled=!(sub>0);b.textContent=sub>0?`🧾 Create Bill  ${fmt(tot)}`:'🧾 Create Bill'});
+}
+function rOrder(){
+  const keys=Object.keys(ord),mk=keys.filter(k=>!k.startsWith('b')),bk=keys.filter(k=>k.startsWith('b'));
+  let h='';
+  if(!keys.length)h='<div class="em">🪑<br><small>Select a table first,<br>then tap items to add</small></div>';
+  else{
+    mk.forEach(id=>{const it=ord[id],lt=it.p*it.qty;h+=`<div class="orow"><div class="oname">${it.ic||'🍶'} ${it.n}</div><div class="qctrl"><button class="qbtn del" onclick="cQ('${id}',-1)">−</button><span class="qnum">${it.qty}</span><button class="qbtn" onclick="cQ('${id}',1)">+</button></div><div class="oprice">${fmt(lt)}</div></div>`});
+    if(bk.length){h+=`<div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;padding:6px 0 3px;border-bottom:0.5px solid var(--br);margin-bottom:2px">🛍️ Plastic Bag</div>`;bk.forEach(id=>{const it=ord[id],lt=it.p*it.qty;h+=`<div class="orow"><div class="oname">${it.ic} ${it.n}</div><div class="qctrl"><button class="qbtn del" onclick="cQ('${id}',-1)">−</button><span class="qnum">${it.qty}</span><button class="qbtn" onclick="cQ('${id}',1)">+</button></div><div class="oprice">${fmt(lt)}</div></div>`})}
+  }
+  ['OI','DI'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h});
+  ['XC','XCM'].forEach(id=>{const b=document.getElementById(id);if(b)b.className='xcbtn'+(keys.length?' on':'')});
+  const fc=Object.values(ord).reduce((s,it)=>s+it.qty,0);const fcEl=document.getElementById('FC');if(fcEl)fcEl.textContent=fc;
+  updTots();
+}
+function sPay(m){
+  pay=m;
+  ['cash','bank','card'].forEach(x=>{document.getElementById('pm-'+x).className='pm'+(x===m?' s'+x[0]:'');const mEl=document.getElementById('pm-'+x+'M');if(mEl)mEl.className='pm'+(x===m?' s'+x[0]:'')});
+  updChg();
+}
+function togGST(v){
+  gstOn=v;['','M'].forEach(x=>{const el=document.getElementById('GL'+x);if(el)el.textContent=v?'GST (8%) — On':'GST (8%) — Off'});
+  const sync2=document.getElementById(v?'GTM':'GT');if(sync2)sync2.checked=v;
+  updTots();
+}
+function rTables(){
+  const g=document.getElementById('TG');g.innerHTML='';
+  TABLES.forEach(t=>{
+    const d=document.createElement('div');d.className='tcard'+(tbl===t.n?' sel':'');
+    d.innerHTML=`<div style="font-size:32px">🪑</div><div class="tnum">${t.l}</div><div class="tstat">${tbl===t.n?'Selected':'Available'}</div>`;
+    d.onclick=()=>{tbl=t.n;['TB','TBM'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t.l});rTables();go('order')};
+    g.appendChild(d);
+  });
+}
+
+
+/* ── ADD ITEM ── */
+
+/* ── IMAGE UPLOAD ── */
+var currentImgBase64 = null;
+
+function previewImg(input){
+  if(!input.files||!input.files[0])return;
+  var file=input.files[0];
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      // Auto-crop & resize to 300x300 square — neat card thumbnail
+      var SIZE=300;
+      var canvas=document.createElement('canvas');
+      canvas.width=SIZE;canvas.height=SIZE;
+      var ctx=canvas.getContext('2d');
+      // Cover crop: center the image, fill the square
+      var scale=Math.max(SIZE/img.width,SIZE/img.height);
+      var w=img.width*scale, h=img.height*scale;
+      var x=(SIZE-w)/2, y=(SIZE-h)/2;
+      ctx.drawImage(img,x,y,w,h);
+      currentImgBase64=canvas.toDataURL('image/jpeg',0.88);
+      var prev=document.getElementById('ai_preview');
+      prev.src=currentImgBase64;
+      prev.style.display='block';
+      document.getElementById('ai_remove_img').style.display='block';
+      document.getElementById('ai_upload_area').style.borderColor='var(--s)';
+      document.querySelector('#ai_upload_area .img-upload-hint').innerHTML='<span>✅</span>Photo ready!';
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeImg(){
+  currentImgBase64=null;
+  document.getElementById('ai_preview').style.display='none';
+  document.getElementById('ai_remove_img').style.display='none';
+  document.getElementById('ai_img').value='';
+  document.getElementById('ai_upload_area').style.borderColor='';
+  document.querySelector('#ai_upload_area .img-upload-hint').innerHTML='<span>🖼️</span>Tap to upload a photo<br><small style="color:var(--tx3)">JPG, PNG, WEBP</small>';
+}
+
+const EMOJIS={drinks:['☕','🥛','🧋','🍵','🧊','🫖','🍊','🌿','🍃','🧃','🥤','🍹','🫗','💧','🍶'],food:['🥐','🥪','🍌','🍪','🧁','🌾','🥗','🥞','🧆','🍕','🥙','🍩','🎂','🍫','🥜']};
+function openAddItem(){
+  selEmo='☕';
+  removeImg();
+  document.getElementById('ai_name').value='';
+  document.getElementById('ai_price').value='';
+  document.getElementById('ai_stock').value='20';
+  document.getElementById('ai_err').style.display='none';
+  renderEmojiGrid('drinks');
+  document.getElementById('ai_cat').value='drinks';
+  document.getElementById('ai_cat').onchange=function(){renderEmojiGrid(this.value)};
+  document.getElementById('MO_add').classList.add('on');
+  setTimeout(()=>document.getElementById('ai_name').focus(),100);
+}
+function renderEmojiGrid(cat){
+  const g=document.getElementById('EG');g.innerHTML='';
+  const list=EMOJIS[cat]||EMOJIS.drinks;
+  if(!list.includes(selEmo))selEmo=list[0];
+  list.forEach(e=>{
+    const b=document.createElement('button');b.className='emo-btn'+(e===selEmo?' sel':'');
+    b.textContent=e;b.onclick=()=>{selEmo=e;renderEmojiGrid(document.getElementById('ai_cat').value)};
+    g.appendChild(b);
+  });
+}
+function confirmAddItem(){
+  const name = document.getElementById('ai_name').value.trim();
+  const priceVal = document.getElementById('ai_price').value;
+  const newCat = document.getElementById('ai_cat').value;
+  const stockVal = document.getElementById('ai_stock').value;
+  const err = document.getElementById('ai_err');
+
+  if(!name || !priceVal){
+    err.style.display='block';
+    err.textContent='Please enter item name and price.';
+    return;
+  }
+
+  const price = parseFloat(priceVal);
+  if(isNaN(price) || price <= 0){
+    err.style.display='block';
+    err.textContent='Please enter a valid price greater than 0.';
+    return;
+  }
+
+  err.style.display='none';
+
+  const id = 'item_' + Date.now();
+  const stock = parseInt(stockVal) || 20;
+  const maxStock = stock > 20 ? stock : 20;
+
+  // Add to inventory first
+  INV[id] = { s: stock, m: maxStock };
+
+  // Add to menu
+  M[newCat].push({ id: id, n: name, p: price, ic: selEmo || '☕', img: currentImgBase64 || null });
+
+  // Close modal
+  document.getElementById('MO_add').classList.remove('on');
+
+  // Reset form
+  document.getElementById('ai_name').value = '';
+  document.getElementById('ai_price').value = '';
+  document.getElementById('ai_stock').value = '20';
+
+  // Switch to that category and re-render just items grid
+  cat = newCat;
+  ['drinks','food','bag'].forEach(function(x){
+    document.getElementById('cat-'+x).className = 'cb' + (x===newCat?' on':'');
+  });
+
+  // Rebuild items grid manually — no sync(), no rMenu(), no rInv()
+  var g = document.getElementById('IG');
+  g.innerHTML = '';
+  M[newCat].forEach(function(it){
+    var isBag = newCat==='bag';
+    var inv = INV[it.id];
+    var s = inv ? inv.s : 0;
+    var st = isBag ? 'ok' : (s===0?'out':s<=4?'low':'ok');
+    var d = document.createElement('div');
+    d.className = 'ic' + (st==='out'?' oos':st==='low'?' low':'');
+    var badge = st==='low'?'<span class="ibadge ib-low">Low</span>':st==='out'?'<span class="ibadge ib-out">Out</span>':'';
+    var stockLine = isBag ? '' : '<div class="istk">'+s+' in stock</div>';
+    var thumb = it.img ? '<img class="ic-img" src="'+it.img+'" alt="'+it.n+'"/>' : '<div class="ic-img-placeholder">'+(it.ic||'☕')+'</div>';
+    d.innerHTML = badge + thumb + '<div class="iname">'+it.n+'</div><div class="iprc">MVR '+it.p.toFixed(2)+'</div>'+stockLine;
+    if(st !== 'out') d.onclick = (function(item,bag){ return function(){ addItem(item,bag); }; })(it, isBag);
+    g.appendChild(d);
+  });
+
+  alert('✅ ' + name + ' added successfully!');
+}
+
+/* ── SELECT MODE ── */
+function togSel(){selMode?exitSel():enterSel()}
+function enterSel(){selMode=true;selIds.clear();document.getElementById('ST').textContent='✕ Exit select mode';document.getElementById('ST').className='sel-trigger armed';document.getElementById('FAB').className='fab-bar on';rMenu()}
+function exitSel(){selMode=false;selIds.clear();document.getElementById('ST').textContent='☑ Select to remove';document.getElementById('ST').className='sel-trigger';document.getElementById('FAB').className='fab-bar';rMenu()}
+function togRow(id){selIds.has(id)?selIds.delete(id):selIds.add(id);updFAB();updRowStyle(id)}
+function updRowStyle(id){
+  const row=document.getElementById('R-'+id);if(!row)return;
+  const sel=selIds.has(id);row.className='mrow selmode'+(sel?' picked':'');
+  const chk=row.querySelector('.chk');if(chk)chk.style.background=sel?'var(--d)':'';
+  const svg=row.querySelector('.chk svg');if(svg)svg.style.display=sel?'block':'none';
+}
+function updFAB(){
+  const cnt=selIds.size;document.getElementById('FI').innerHTML=`<b>${cnt}</b> item${cnt!==1?'s':''} selected`;document.getElementById('FD').disabled=cnt===0;
+}
+function selAll(){allI().forEach(it=>selIds.add(it.id));rMenu();updFAB()}
+function deselAll(){selIds.clear();rMenu();updFAB()}
+
+/* ── PRICE EDIT ── */
+
+function openN(id,e){e&&e.stopPropagation();document.getElementById('ND-'+id).style.display='none';document.getElementById('NE-'+id).className='nmedit on';var inp=document.getElementById('NI-'+id);inp.focus();inp.select()}
+function closeN(id){document.getElementById('ND-'+id).style.display='flex';document.getElementById('NE-'+id).className='nmedit'}
+function saveN(id,e){
+  e&&e.stopPropagation();
+  var inp=document.getElementById('NI-'+id);
+  var name=inp.value.trim();
+  if(!name){closeN(id);return}
+  for(var c of Object.keys(M)){var it=M[c].find(i=>i.id===id);if(it){it.n=name;break}}
+  if(ord[id])ord[id].n=name;
+  closeN(id);
+  saveData();
+  rMenu();rItems();flash();
+}
+
+function openP(id,e){e&&e.stopPropagation();document.getElementById('PD-'+id).style.display='none';document.getElementById('PE-'+id).className='pedit on';document.getElementById('PI-'+id).focus();document.getElementById('PI-'+id).select()}
+function closeP(id){document.getElementById('PD-'+id).style.display='flex';document.getElementById('PE-'+id).className='pedit'}
+function saveP(id,e){e&&e.stopPropagation();const inp=document.getElementById('PI-'+id);const p=parseFloat(inp.value);if(isNaN(p)||p<=0){closeP(id);return}for(const c of Object.keys(M)){const it=M[c].find(i=>i.id===id);if(it){it.p=p;break}}if(ord[id])ord[id].p=p;closeP(id);saveData();sync()}
+
+/* ── MENU RENDER ── */
+function rMenu(){
+  const list=document.getElementById('ML');list.innerHTML='';
+  allI().forEach(it=>{
+    const isSel=selIds.has(it.id);
+    const row=document.createElement('div');row.id='R-'+it.id;
+    if(selMode){
+      row.className='mrow selmode'+(isSel?' picked':'');
+      row.onclick=()=>togRow(it.id);
+      row.innerHTML=`
+        <div class="chk" style="background:${isSel?'var(--d)':''}">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:${isSel?'block':'none'}"><polyline points="2,6 5,9 10,3"/></svg>
+        </div>
+        <div class="mico">${it.ic||'💧'}</div>
+        <div class="mnm">${it.n}${it.isNew?`<span class="ntag">New</span>`:''}</div>
+        <span style="font-size:12px;color:var(--tx2);flex-shrink:0">${fmt(it.p)}</span>`;
+    } else {
+      row.className='mrow';
+      row.innerHTML=`
+        <div class="mico">${it.ic||'💧'}</div>
+        <div class="nmdisplay" id="ND-${it.id}">
+          <span class="nmval">${it.n}</span>
+          ${it.isNew?`<span class="ntag">New</span>`:''}
+          <button class="nmedbtn" onclick="openN('${it.id}',event)" title="Edit name">✏️</button>
+        </div>
+        <div class="nmedit" id="NE-${it.id}">
+          <input class="nminp" id="NI-${it.id}" type="text" value="${it.n}" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')saveN('${it.id}',event);if(event.key==='Escape')closeN('${it.id}')"/>
+          <button class="psav" onclick="saveN('${it.id}',event)">✓</button>
+          <button class="pcxl" onclick="closeN('${it.id}')">✕</button>
+        </div>
+        <div class="pdisplay" id="PD-${it.id}">
+          <span class="pval">${fmt(it.p)}</span>
+          <button class="pedbtn" onclick="openP('${it.id}',event)">✏️</button>
+        </div>
+        <div class="pedit" id="PE-${it.id}">
+          <input class="pinp" id="PI-${it.id}" type="number" min="0.5" step="0.5" value="${it.p}" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')saveP('${it.id}',event);if(event.key==='Escape')closeP('${it.id}')"/>
+          <button class="psav" onclick="saveP('${it.id}',event)">✓</button>
+          <button class="pcxl" onclick="closeP('${it.id}')">✕</button>
+        </div>
+        <button class="sdel" onclick="openDelModal(new Set(['${it.id}']))">🗑</button>`;
+    }
+    list.appendChild(row);
+  });
+}
+
+/* ── DELETE ── */
+function openDelModal(ids){
+  pendDel=ids||new Set(selIds);const cnt=pendDel.size;
+  document.getElementById('DT').textContent=`Remove ${cnt} item${cnt!==1?'s':''}?`;
+  let h='';pendDel.forEach(id=>{const it=allI().find(i=>i.id===id);if(!it)return;h+=`<div class="dpi"><span class="di">${it.ic||'💧'}</span><span>${it.n}</span><span class="dp2">${fmt(it.p)}</span></div>`});
+  document.getElementById('DP').innerHTML=h;document.getElementById('MO_d').classList.add('on');
+}
+function confirmDel(){
+  if(!pendDel)return;
+  pendDel.forEach(id=>{for(const c of Object.keys(M)){const idx=M[c].findIndex(i=>i.id===id);if(idx!==-1){M[c].splice(idx,1);break}}delete INV[id];delete ord[id]});
+  pendDel=null;closeM('MO_d');exitSel();saveData();sync();
+}
+
+/* ── INVENTORY ── */
+function rInv(){
+  const a=allI();let lc=0,oc=0,h='';
+  a.forEach(it=>{const st=ss(it.id),iv=INV[it.id]||{s:0,m:20},pct=Math.round((iv.s/iv.m)*100);if(st==='low')lc++;if(st==='out')oc++;h+=`<tr><td>${it.ic||'💧'} ${it.n}</td><td style="font-size:11px;color:var(--tx2)">${fmt(it.p)}</td><td style="font-weight:600">${iv.s}/${iv.m}</td><td><div class="sbw"><div class="sb sb-${st}" style="width:${pct}%"></div></div></td><td><span class="sp sp-${st}">${st==='ok'?'OK':st==='low'?'Low':'Out'}</span></td><td><button class="rstbtn" onclick="openRst('${it.id}','${it.n}')">+ Restock</button></td></tr>`});
+  document.getElementById('IB').innerHTML=h;document.getElementById('iT').textContent=a.length;document.getElementById('iL').textContent=lc;document.getElementById('iO').textContent=oc;
+}
+function openRst(id,n){rstId=id;document.getElementById('RT2').textContent='Restock — '+n;document.getElementById('RD2').textContent='Current stock: '+(INV[id]?.s||0)+'. Enter qty to add.';document.getElementById('RQ').value=10;document.getElementById('MO_rst').classList.add('on')}
+function confirmRestock(){if(!rstId)return;const q=parseInt(document.getElementById('RQ').value)||0;if(q>0){INV[rstId].s=Math.min(INV[rstId].m,INV[rstId].s+q);saveData();sync()}closeM('MO_rst');rstId=null}
+
+/* ── CHARGE ── */
+/* ── BILL FLOW ── */
+let billPayMethod = null;
+
+function openBillModal(){
+  const keys=Object.keys(ord);
+  if(!keys.length) return;
+  const sub=getSub(), gst=gstOn?sub*GST_RATE:0, tot=sub+gst;
+  // populate bill
+  document.getElementById('bill-date').textContent=new Date().toLocaleString();
+  document.getElementById('bill-table').textContent=tbl?'Table '+tbl:'';
+  document.getElementById('bill-cust').value='';
+  // items
+  let html='';
+  keys.filter(k=>!k.startsWith('b')).forEach(id=>{
+    const it=ord[id];
+    html+=`<div class="mline"><span>${it.ic||'🍽'} ${it.n} ×${it.qty}</span><span>${fmt(it.p*it.qty)}</span></div>`;
+  });
+  keys.filter(k=>k.startsWith('b')).forEach(id=>{
+    const it=ord[id];
+    html+=`<div class="mline"><span>${it.ic} ${it.n} ×${it.qty}</span><span>${fmt(it.p*it.qty)}</span></div>`;
+  });
+  document.getElementById('bill-items').innerHTML=html;
+  const gr=document.getElementById('bill-gst-row');
+  if(gstOn){gr.style.display='flex';document.getElementById('bill-gst').textContent=fmt(gst);}else gr.style.display='none';
+  document.getElementById('bill-total').textContent=fmt(tot);
+  // reset payment
+  billPayMethod=null;
+  ['bill-pm-cash','bill-pm-bank','bill-pm-card'].forEach(id=>document.getElementById(id).className='pm');
+  document.getElementById('bill-pay-btn').disabled=true;
+  document.getElementById('bill-pay-btn').textContent='Pay Now';
+  document.getElementById('MO_bill').classList.add('on');
+}
+
+function selBillPay(m){
+  billPayMethod=m;
+  const sub=getSub(),gst=gstOn?sub*GST_RATE:0,tot=sub+gst;
+  ['cash','bank','card'].forEach(x=>document.getElementById('bill-pm-'+x).className='pm'+(x===m?' s'+x[0]:''));
+  const btn=document.getElementById('bill-pay-btn');
+  btn.disabled=false;
+  btn.textContent=`Pay ${fmt(tot)} · ${m==='cash'?'💵 Cash':m==='bank'?'🏦 Bank':'💳 Card'}`;
+}
+
+function _buildBill(){
+  const keys=Object.keys(ord);
+  const sub=getSub(),gst=gstOn?sub*GST_RATE:0,tot=sub+gst;
+  const items=keys.map(id=>{const it=ord[id];return{id,n:it.n,ic:it.ic||'🍽',qty:it.qty,p:it.p}});
+  const cust=document.getElementById('bill-cust').value.trim()||('Bill #'+Date.now().toString().slice(-5));
+  // deduct stock
+  keys.forEach(id=>{if(!id.startsWith('b')&&INV[id])INV[id].s=Math.max(0,(INV[id]?.s??0)-ord[id].qty)});
+  return {id:'bill_'+Date.now(),customer:cust,ts:Date.now(),items,sub,gst,total:tot,paid:0,payments:[],status:'unpaid'};
+}
+
+function _clearOrder(){
+  ord={};tbl=null;billPayMethod=null;
+  ['TB','TBM'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='No table'});
+  rOrder();rTables();rItems();rAlerts();closeDrawer();
+}
+
+function saveBillUnpaid(){
+  const bill=_buildBill();
+  creditBills.push(bill);
+  closeM('MO_bill');
+  _clearOrder();
+  saveData();updCreditBadge();renderCredit();sync();
+  // brief toast
+  showToast('📋 Bill saved as unpaid');
+}
+
+function payBillNow(){
+  if(!billPayMethod) return;
+  const bill=_buildBill();
+  bill.status='paid';
+  bill.paid=bill.total;
+  bill.payments=[{amt:bill.total,method:billPayMethod,ts:Date.now()}];
+  creditBills.push(bill);
+  // stats
+  completedOrders.push(bill.total);
+  pStats[billPayMethod].t+=bill.total;pStats[billPayMethod].c++;
+  bill.items.forEach(i=>{if(!sales[i.id])sales[i.id]={n:i.n,ic:i.ic||'🍽',q:0};sales[i.id].q+=i.qty});
+  orderLog.push({ts:Date.now(),total:bill.total,sub:bill.sub,gst:bill.gst,pay:billPayMethod,items:bill.items});
+  // show receipt
+  const pl={cash:'💵 Paid by Cash',bank:'🏦 Paid by Bank Transfer',card:'💳 Paid by Card'};
+  document.getElementById('RD').textContent=new Date().toLocaleString();
+  let rhtml='';
+  bill.items.forEach(i=>rhtml+=`<div class="mline"><span>${i.ic} ${i.n} ×${i.qty}</span><span>${fmt(i.p*i.qty)}</span></div>`);
+  document.getElementById('RL').innerHTML=rhtml;
+  const rg=document.getElementById('RG');
+  if(bill.gst>0){rg.style.cssText='display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px;margin-top:8px;padding-top:8px;border-top:0.5px solid var(--br)';document.getElementById('RGv').textContent=fmt(bill.gst)}else rg.style.display='none';
+  document.getElementById('RT').textContent=fmt(bill.total);
+  document.getElementById('RPL').textContent=pl[billPayMethod];
+  document.getElementById('RPB').className='mpb '+billPayMethod;
+  closeM('MO_bill');
+  document.getElementById('MO_r').classList.add('on');
+  saveData();updReports();updCreditBadge();sync();
+}
+
+function closeReceipt(){
+  closeM('MO_r');
+  _clearOrder();
+}
+
+/* simple toast */
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:9999;pointer-events:none;opacity:0;transition:opacity .2s';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2000);
+}
+function pCancel(){const tot=Object.values(ord).reduce((s,it)=>s+it.qty,0);document.getElementById('CC').textContent=tot+' item'+(tot!==1?'s':'');document.getElementById('MO_c').classList.add('on')}
+function confirmCancel(){closeM('MO_c');ord={};pay=null;rOrder();}
+function closeM(id){document.getElementById(id).classList.remove('on')}
+
+
+/* ══════════════════════════════
+   CREDIT BILLS SYSTEM
+══════════════════════════════ */
+let creditBills = [];
+let orderLog=[];
+let crFilter = 'all';
+let activeCrId = null;
+let crPayMethod = 'cash';
+
+/* open credit charge modal */
+function openCreditCharge(){
+  const sub = getSub();
+  if(!sub){ return; }
+  const gst = gstOn ? sub * GST_RATE : 0;
+  const tot = sub + gst;
+  const keys = Object.keys(ord);
+  let preview = keys.filter(k=>!k.startsWith('b')).map(id=>{
+    const it = ord[id]; return `${it.ic||'🍽'} ${it.n} ×${it.qty} — ${fmt(it.p*it.qty)}`;
+  }).join('<br>');
+  if(gstOn) preview += `<br><b>GST: ${fmt(gst)}</b>`;
+  preview += `<br><b style="color:var(--d)">Total: ${fmt(tot)}</b>`;
+  document.getElementById('cr_bill_preview').innerHTML = preview;
+  document.getElementById('cr_cust_name').value = '';
+  document.getElementById('cr_err').style.display = 'none';
+  document.getElementById('MO_cr_add').classList.add('on');
+  setTimeout(()=>document.getElementById('cr_cust_name').focus(), 100);
+}
+
+function confirmCreditCharge(){
+  const name = document.getElementById('cr_cust_name').value.trim();
+  if(!name){ document.getElementById('cr_err').style.display='block'; return; }
+  document.getElementById('cr_err').style.display = 'none';
+  const keys = Object.keys(ord);
+  const sub = getSub();
+  const gst = gstOn ? sub * GST_RATE : 0;
+  const tot = sub + gst;
+  const items = keys.map(id=>{const it=ord[id];return{id,n:it.n,ic:it.ic||'🍽',qty:it.qty,p:it.p}});
+  // deduct stock
+  keys.forEach(id=>{if(!id.startsWith('b')&&INV[id])INV[id].s=Math.max(0,(INV[id]?.s??0)-ord[id].qty)});
+  const bill = {
+    id: 'cr_'+Date.now(),
+    customer: name,
+    ts: Date.now(),
+    items,
+    sub,
+    gst,
+    total: tot,
+    paid: 0,
+    payments: [],
+    status: 'unpaid'
+  };
+  creditBills.push(bill);
+  saveData();
+  closeM('MO_cr_add');
+  // clear order
+  ord={};tbl=null;pay=null;
+  ['pm-cash','pm-bank','pm-card','pm-cashM','pm-bankM','pm-cardM'].forEach(id=>{const e=document.getElementById(id);if(e)e.className='pm'});
+  ['CB','CBM','CBcredit','CBcreditM'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true});
+  ['TB','TBM'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='No table'});
+  rOrder();rTables();rItems();rAlerts();closeDrawer();
+  updCreditBadge();
+  renderCredit();
+  sync();
+}
+
+function filterCredit(f){
+  crFilter=f;
+  ['all','unpaid','partial','paid'].forEach(x=>{
+    const el=document.getElementById('cr-chip-'+x);
+    if(el) el.className='rpt-chip'+(x===f?' active':'');
+  });
+  renderCredit();
+}
+
+function renderCredit(){
+  let bills = crFilter==='all' ? creditBills : creditBills.filter(b=>b.status===crFilter);
+  bills = [...bills].reverse();
+  const list = document.getElementById('cr-list');
+  if(!list) return;
+  // update header
+  const unpaid = creditBills.filter(b=>b.status!=='paid');
+  const outstanding = unpaid.reduce((s,b)=>s+b.total-b.paid,0);
+  const crSum = document.getElementById('cr-summary');
+  const crTot = document.getElementById('cr-total-amt');
+  if(crSum) crSum.textContent = unpaid.length ? `${unpaid.length} unpaid bill${unpaid.length!==1?'s':''}` : 'No unpaid bills';
+  if(crTot) crTot.textContent = fmt(outstanding);
+  if(!bills.length){
+    list.innerHTML=`<div class="cr-empty"><div class="cr-empty-ico">${crFilter==='paid'?'✅':'📋'}</div><div style="font-size:14px;font-weight:500;margin-bottom:6px">${crFilter==='paid'?'No paid bills':'No credit bills'}</div><div style="font-size:12px">Credit bills added from the order screen will appear here.</div></div>`;
+    return;
+  }
+  list.innerHTML = bills.map(b=>{
+    const rem = b.total - b.paid;
+    const statusLabel = b.status==='paid'?'✅ Paid':b.status==='partial'?'⚡ Partial':'⚠️ Unpaid';
+    const itemList = b.items.map(i=>`${i.ic||''} ${i.n} ×${i.qty}`).join(', ');
+    const payHistory = b.payments.length ? b.payments.map(p=>`<span style="margin-right:8px">${p.method.toUpperCase()} ${fmt(p.amt)} — ${new Date(p.ts).toLocaleDateString()}</span>`).join('') : '';
+    const actions = b.status!=='paid' ? `
+      <div class="cr-actions">
+        <button class="cr-pay-btn" onclick="openCrPay('${b.id}',false)">💰 Settle Full (${fmt(rem)})</button>
+        <button class="cr-partial-btn" onclick="openCrPay('${b.id}',true)">Partial</button>
+        <button class="cr-del-btn" onclick="delCrBill('${b.id}')">🗑</button>
+      </div>` : `<div class="cr-actions"><button class="cr-del-btn" style="flex:1" onclick="delCrBill('${b.id}')">🗑 Remove</button></div>`;
+    return `<div class="cr-card">
+      <div class="cr-card-hdr">
+        <div>
+          <div class="cr-name">👤 ${b.customer}</div>
+          <div class="cr-date">${new Date(b.ts).toLocaleString()}</div>
+          <div style="margin-top:5px"><span class="cr-status ${b.status}">${statusLabel}</span></div>
+        </div>
+        <div class="cr-amt">
+          <div class="cr-amt-total ${b.status}">${fmt(b.total)}</div>
+          <div class="cr-amt-paid">${b.paid>0?`Paid: ${fmt(b.paid)}<br>Due: ${fmt(rem)}`:'Unpaid'}</div>
+        </div>
+      </div>
+      <div class="cr-items">
+        <div style="margin-bottom:3px">${itemList}</div>
+        ${b.gst>0?`<div>GST: ${fmt(b.gst)}</div>`:''}
+        ${payHistory?`<div style="margin-top:4px;color:var(--s)">${payHistory}</div>`:''}
+      </div>
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+function openCrPay(id, partial){
+  activeCrId = id;
+  crPayMethod = 'cash';
+  ['crpm-cash','crpm-bank','crpm-card'].forEach(x=>document.getElementById(x).className='pm');
+  document.getElementById('crpm-cash').className='pm sc';
+  const bill = creditBills.find(b=>b.id===id);
+  if(!bill) return;
+  const rem = bill.total - bill.paid;
+  document.getElementById('cr_pay_title').textContent = partial ? 'Partial Payment' : 'Settle Bill';
+  document.getElementById('cr_pay_sub').textContent = `Customer: ${bill.customer}`;
+  document.getElementById('cr_pay_detail').innerHTML = `Total: <b>${fmt(bill.total)}</b> &nbsp;|&nbsp; Paid: <b>${fmt(bill.paid)}</b> &nbsp;|&nbsp; Remaining: <b style="color:var(--d)">${fmt(rem)}</b>`;
+  document.getElementById('cr_pay_amt').value = partial ? '' : rem.toFixed(2);
+  document.getElementById('MO_cr_pay').classList.add('on');
+  setTimeout(()=>document.getElementById('cr_pay_amt').focus(),100);
+}
+
+function selCrPay(m){
+  crPayMethod=m;
+  ['cash','bank','card'].forEach(x=>document.getElementById('crpm-'+x).className='pm'+(x===m?' s'+x[0]:''));
+}
+
+function confirmCrPayment(){
+  const bill = creditBills.find(b=>b.id===activeCrId);
+  if(!bill) return;
+  const amt = parseFloat(document.getElementById('cr_pay_amt').value);
+  if(isNaN(amt)||amt<=0){ alert('Please enter a valid amount.'); return; }
+  const rem = bill.total - bill.paid;
+  const actual = Math.min(amt, rem);
+  bill.paid += actual;
+  bill.payments.push({amt:actual, method:crPayMethod, ts:Date.now()});
+  bill.status = bill.paid>=bill.total ? 'paid' : 'partial';
+  // add to order log
+  orderLog.push({ts:Date.now(),total:actual,sub:actual,gst:0,pay:crPayMethod,items:bill.items,note:'Credit payment: '+bill.customer});
+  completedOrders.push(actual);
+  pStats[crPayMethod].t+=actual;pStats[crPayMethod].c++;
+  saveData();
+  closeM('MO_cr_pay');
+  updCreditBadge();
+  renderCredit();
+  renderReports();
+  flash();
+}
+
+function delCrBill(id){
+  if(!confirm('Remove this credit bill?')) return;
+  creditBills = creditBills.filter(b=>b.id!==id);
+  saveData();
+  updCreditBadge();
+  renderCredit();
+}
+
+function updCreditBadge(){
+  const unpaid = creditBills.filter(b=>b.status!=='paid').length;
+  const badge = document.getElementById('credit-badge');
+  if(badge){ badge.style.display = unpaid?'inline':'none'; badge.textContent=unpaid; }
+}
+
+/* ── REPORTS ──
+/* ── REPORTS ── */
+let rptPeriod='daily';
+// orderLog stores full order details for reporting
+
+function updReports(){
+  // store full order in log
+  const now=new Date();
+  const lastOrd=orderLog[orderLog.length-1];
+  // called after charge(), so push the just-completed order details
+  renderReports();
+}
+
+/* current nav cursor */
+let rptCursor=new Date(); /* for day/month/year navigation */
+let rptRangeFrom='', rptRangeTo='';
+
+function setRptPeriod(p){
+  rptPeriod=p;
+  ['daily','monthly','yearly','range'].forEach(x=>{
+    const el=document.getElementById('chip-'+x);
+    if(el)el.className='rpt-chip'+(x===p?' active':'');
+  });
+  buildCalendar();
+  renderReports();
+}
+
+/* ── CALENDAR BUILDER ── */
+function buildCalendar(){
+  const area=document.getElementById('rpt-cal-area');
+  if(!area)return;
+  if(rptPeriod==='daily') area.innerHTML=buildDayCal();
+  else if(rptPeriod==='monthly') area.innerHTML=buildMonthCal();
+  else if(rptPeriod==='yearly') area.innerHTML=buildYearCal();
+  else area.innerHTML=buildRangePicker();
+}
+
+/* DAY calendar */
+function buildDayCal(){
+  const c=rptCursor;
+  const y=c.getFullYear(),m=c.getMonth();
+  const today=new Date();
+  const title=c.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  // days that have orders
+  const activeDays=new Set(orderLog.map(o=>{const d=new Date(o.ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}));
+  const firstDay=new Date(y,m,1).getDay(); // 0=Sun
+  const startOffset=(firstDay+6)%7; // Mon-first
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const selDay=c.getDate();
+  let cells='';
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d=>cells+=`<div class="cal-dow">${d}</div>`);
+  for(let i=0;i<startOffset;i++) cells+=`<div class="cal-day cal-empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
+    const isSel=selDay===d;
+    const hasData=activeDays.has(y+'-'+(m+1)+'-'+d);
+    const cls=['cal-day',isToday?'cal-today-dot':'',isSel?'cal-sel':'',hasData&&!isSel?'cal-has-data':''].filter(Boolean).join(' ');
+    cells+=`<div class="${cls}" onclick="selDay(${d})">${d}</div>`;
+  }
+  return `<div class="cal-wrap">
+    <div class="cal-hdr">
+      <button class="cal-nav" onclick="navCal(-1)">‹</button>
+      <span class="cal-title">${title}</span>
+      <button class="cal-nav" onclick="navCal(1)">›</button>
+      <button class="cal-today" onclick="goToday()">Today</button>
+    </div>
+    <div class="cal-grid">${cells}</div>
+  </div>`;
+}
+
+function selDay(d){
+  rptCursor=new Date(rptCursor.getFullYear(),rptCursor.getMonth(),d);
+  buildCalendar();renderReports();
+}
+
+/* MONTH calendar */
+function buildMonthCal(){
+  const y=rptCursor.getFullYear();
+  const selM=rptCursor.getMonth();
+  const today=new Date();
+  const activeMonths=new Set(orderLog.map(o=>{const d=new Date(o.ts);return d.getFullYear()+'-'+d.getMonth()}));
+  const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let cells=MONTHS.map((mn,i)=>{
+    const isSel=selM===i;
+    const isNow=today.getFullYear()===y&&today.getMonth()===i;
+    const hasData=activeMonths.has(y+'-'+i);
+    const cls=['cal-my-item',isSel?'cal-my-sel':'',hasData&&!isSel?'cal-my-has':'',isNow&&!isSel?'cal-today-month':''].filter(Boolean).join(' ');
+    return `<div class="${cls}" onclick="selMonth(${i})" style="${isNow&&!isSel?'border-color:var(--a)':''}">${mn}</div>`;
+  }).join('');
+  return `<div class="cal-wrap">
+    <div class="cal-hdr">
+      <button class="cal-nav" onclick="navCal(-1)">‹</button>
+      <span class="cal-title">${y}</span>
+      <button class="cal-nav" onclick="navCal(1)">›</button>
+      <button class="cal-today" onclick="goToday()">This month</button>
+    </div>
+    <div class="cal-my-grid">${cells}</div>
+  </div>`;
+}
+
+function selMonth(m){
+  rptCursor=new Date(rptCursor.getFullYear(),m,1);
+  buildCalendar();renderReports();
+}
+
+/* YEAR calendar */
+function buildYearCal(){
+  const selY=rptCursor.getFullYear();
+  const today=new Date();
+  const activeYears=new Set(orderLog.map(o=>new Date(o.ts).getFullYear()));
+  const base=Math.floor(selY/12)*12;
+  let cells='';
+  for(let y=base;y<base+12;y++){
+    const isSel=selY===y;
+    const isNow=today.getFullYear()===y;
+    const hasData=activeYears.has(y);
+    const cls=['cal-my-item',isSel?'cal-my-sel':'',hasData&&!isSel?'cal-my-has':''].filter(Boolean).join(' ');
+    cells+=`<div class="${cls}" onclick="selYear(${y})" style="${isNow&&!isSel?'border-color:var(--a)':''}">${y}</div>`;
+  }
+  return `<div class="cal-wrap">
+    <div class="cal-hdr">
+      <button class="cal-nav" onclick="navCal(-1)">‹</button>
+      <span class="cal-title">${base} – ${base+11}</span>
+      <button class="cal-nav" onclick="navCal(1)">›</button>
+      <button class="cal-today" onclick="goToday()">This year</button>
+    </div>
+    <div class="cal-my-grid">${cells}</div>
+  </div>`;
+}
+
+function selYear(y){
+  rptCursor=new Date(y,rptCursor.getMonth(),1);
+  buildCalendar();renderReports();
+}
+
+/* RANGE picker */
+function buildRangePicker(){
+  return `<div>
+    <div class="range-presets">
+      <button class="rp-btn" onclick="setRangePreset('today')">Today</button>
+      <button class="rp-btn" onclick="setRangePreset('yesterday')">Yesterday</button>
+      <button class="rp-btn" onclick="setRangePreset('week')">This week</button>
+      <button class="rp-btn" onclick="setRangePreset('lastweek')">Last week</button>
+      <button class="rp-btn" onclick="setRangePreset('month')">This month</button>
+      <button class="rp-btn" onclick="setRangePreset('lastmonth')">Last month</button>
+      <button class="rp-btn" onclick="setRangePreset('year')">This year</button>
+    </div>
+    <div class="range-row">
+      <input type="date" class="rpt-range-input" id="rpt-from" value="${rptRangeFrom}" placeholder="From date" onchange="rptRangeFrom=this.value;renderReports()"/>
+      <span style="font-size:16px;color:var(--tx3)">→</span>
+      <input type="date" class="rpt-range-input" id="rpt-to" value="${rptRangeTo}" placeholder="To date" onchange="rptRangeTo=this.value;renderReports()"/>
+    </div>
+  </div>`;
+}
+
+function navCal(dir){
+  const c=new Date(rptCursor);
+  if(rptPeriod==='daily') c.setMonth(c.getMonth()+dir);
+  else if(rptPeriod==='monthly') c.setFullYear(c.getFullYear()+dir);
+  else if(rptPeriod==='yearly') c.setFullYear(c.getFullYear()+dir*12);
+  rptCursor=c;
+  buildCalendar();renderReports();
+}
+function goToday(){
+  rptCursor=new Date();
+  buildCalendar();renderReports();
+}
+function setRangePreset(preset){
+  const now=new Date();
+  const pad=n=>n.toString().padStart(2,'0');
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  if(preset==='today'){rptRangeFrom=iso(now);rptRangeTo=iso(now);}
+  else if(preset==='yesterday'){const y=new Date(now);y.setDate(now.getDate()-1);rptRangeFrom=iso(y);rptRangeTo=iso(y);}
+  else if(preset==='week'){const mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()||7)+1);const sun=new Date(mon);sun.setDate(mon.getDate()+6);rptRangeFrom=iso(mon);rptRangeTo=iso(sun);}
+  else if(preset==='lastweek'){const mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()||7)+1-7);const sun=new Date(mon);sun.setDate(mon.getDate()+6);rptRangeFrom=iso(mon);rptRangeTo=iso(sun);}
+  else if(preset==='month'){const p=n=>n.toString().padStart(2,'0');rptRangeFrom=now.getFullYear()+'-'+p(now.getMonth()+1)+'-01';const last=new Date(now.getFullYear(),now.getMonth()+1,0);rptRangeTo=iso(last);}
+  else if(preset==='lastmonth'){const lm=new Date(now.getFullYear(),now.getMonth()-1,1);const last=new Date(now.getFullYear(),now.getMonth(),0);rptRangeFrom=iso(lm);rptRangeTo=iso(last);}
+  else if(preset==='year'){rptRangeFrom=now.getFullYear()+'-01-01';rptRangeTo=now.getFullYear()+'-12-31';}
+  buildCalendar();renderReports();
+}
+
+function getFilteredOrders(){
+  if(!orderLog.length)return[];
+  const c=rptCursor;
+  return orderLog.filter(o=>{
+    const d=new Date(o.ts);
+    if(rptPeriod==='daily') return d.getFullYear()===c.getFullYear()&&d.getMonth()===c.getMonth()&&d.getDate()===c.getDate();
+    if(rptPeriod==='monthly') return d.getFullYear()===c.getFullYear()&&d.getMonth()===c.getMonth();
+    if(rptPeriod==='yearly') return d.getFullYear()===c.getFullYear();
+    if(!rptRangeFrom&&!rptRangeTo)return true;
+    const ts=d.toISOString().slice(0,10);
+    if(rptRangeFrom&&rptRangeTo)return ts>=rptRangeFrom&&ts<=rptRangeTo;
+    if(rptRangeFrom)return ts>=rptRangeFrom;
+    return ts<=rptRangeTo;
+  });
+}
+function renderReports(){
+  const filtered=getFilteredOrders();
+  const rev=filtered.reduce((s,o)=>s+o.total,0);
+  const cnt=filtered.length;
+  const avg=cnt?rev/cnt:0;
+  const itemsSold=filtered.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
+
+  // summary cards
+  document.getElementById('rpt-cards').innerHTML=`
+    <div class="rsc"><div class="rsl">Revenue</div><div class="rsv">${fmt(rev)}</div></div>
+    <div class="rsc"><div class="rsl">Orders</div><div class="rsv">${cnt}</div></div>
+    <div class="rsc"><div class="rsl">Avg order</div><div class="rsv">${fmt(avg)}</div></div>
+    <div class="rsc"><div class="rsl">Items sold</div><div class="rsv">${itemsSold}</div></div>`;
+
+  // payment breakdown
+  const pay={cash:{t:0,c:0},bank:{t:0,c:0},card:{t:0,c:0}};
+  filtered.forEach(o=>{if(pay[o.pay]){pay[o.pay].t+=o.total;pay[o.pay].c++}});
+  document.getElementById('rpt-pay').innerHTML=`
+    <div class="ps cash"><div class="pl">💵 Cash</div><div class="pv">${fmt(pay.cash.t)}</div><div class="pc">${pay.cash.c} orders</div></div>
+    <div class="ps bank"><div class="pl">🏦 Bank</div><div class="pv">${fmt(pay.bank.t)}</div><div class="pc">${pay.bank.c} orders</div></div>
+    <div class="ps card"><div class="pl">💳 Card</div><div class="pv">${fmt(pay.card.t)}</div><div class="pc">${pay.card.c} orders</div></div>`;
+
+  // top sellers
+  const itemMap={};
+  filtered.forEach(o=>o.items.forEach(i=>{
+    if(!itemMap[i.id])itemMap[i.id]={n:i.n,ic:i.ic||'🍽',q:0,rev:0};
+    itemMap[i.id].q+=i.qty;itemMap[i.id].rev+=i.qty*i.p;
+  }));
+  const srt=Object.values(itemMap).sort((a,b)=>b.q-a.q).slice(0,6);
+  const mq=srt[0]?srt[0].q:1;
+  let sh=srt.map((s,i)=>`<div class="brow"><div class="blbl">${s.ic} ${s.n}</div><div class="btrack"><div class="bfill ${i%2?'t':''}" style="width:${Math.round(s.q/mq*100)}%">${s.q} sold</div></div></div>`).join('');
+  document.getElementById('rpt-sellers').innerHTML=sh||'<div class="no-data">No sales data</div>';
+
+  // order log
+  document.getElementById('rpt-log-count').textContent=cnt+' order'+(cnt!==1?'s':'');
+  const mc=document.getElementById('rpt-match-count');
+  if(mc) mc.textContent=cnt+' order'+(cnt!==1?'s':'');
+  if(!filtered.length){document.getElementById('rpt-log').innerHTML='<div class="no-data">📋 No orders for this period</div>';return;}
+  const logH=[...filtered].reverse().map(o=>{
+    const time=new Date(o.ts).toLocaleString();
+    const itemList=o.items.map(i=>`${i.ic||''}${i.n} ×${i.qty}`).join(', ');
+    return `<div class="order-log-row">
+      <div class="olr-top">
+        <span class="olr-time">${time}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="olr-pay ${o.pay}">${o.pay==='cash'?'💵 Cash':o.pay==='bank'?'🏦 Bank':'💳 Card'}</span>
+          <span class="olr-total">${fmt(o.total)}</span>
+        </div>
+      </div>
+      <div class="olr-items">${itemList}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('rpt-log').innerHTML=logH;
+}
+
+/* ══════════════════════════════════════════════
+   SHARED HELPERS
+══════════════════════════════════════════════ */
+function _getReportData(){
+  const filtered=getFilteredOrders();
+  const now=new Date();
+  let periodLabel='';
+  if(rptPeriod==='daily')      periodLabel=rptCursor.toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});
+  else if(rptPeriod==='monthly') periodLabel=rptCursor.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  else if(rptPeriod==='yearly')  periodLabel=rptCursor.getFullYear().toString();
+  else periodLabel=(rptRangeFrom||'—')+' to '+(rptRangeTo||'—');
+  return {filtered, periodLabel};
+}
+function _f2(v){return(+v||0).toFixed(2)}
+function _styleSheet(ws, boldRows, headerRows){
+  // basic styling for XLSX (SheetJS community edition — limited styling)
+  return ws;
+}
+
+/* ══════════════════════════════════════════════
+   REPORT 1: SALES REPORT
+   Columns: Item | Unit Price (excl tax) | Qty | Sales excl tax | Tax (8%) | Total incl tax
+   Grouped by: Taxable / Non-Taxable
+   + Order log sheet
+══════════════════════════════════════════════ */
+function exportSalesReport(){
+  if(!window.XLSX){alert('Excel library not loaded.');return;}
+  const {filtered, periodLabel}=_getReportData();
+  if(!filtered.length){alert('No data for this period.');return;}
+  const f2=_f2;
+  const wb=XLSX.utils.book_new();
+  const dateStr=new Date().toISOString().slice(0,10);
+
+  const taxableOrders   =filtered.filter(o=>(o.gst||0)>0);
+  const nonTaxableOrders=filtered.filter(o=>!((o.gst||0)>0));
+
+  // ── build item map ──
+  function buildItemMap(orders){
+    const map={};
+    orders.forEach(o=>{
+      const gstRate=(o.gst&&o.sub&&o.sub>0)?(o.gst/o.sub):0;
+      o.items.forEach(i=>{
+        if(!map[i.id])map[i.id]={name:i.n,unitPrice:i.p,qty:0,salesExTax:0,taxVal:0,totalIncTax:0};
+        const lineEx=i.p*i.qty;
+        map[i.id].qty        +=i.qty;
+        map[i.id].salesExTax +=lineEx;
+        map[i.id].taxVal     +=lineEx*gstRate;
+        map[i.id].totalIncTax+=lineEx*(1+gstRate);
+      });
+    });
+    return Object.values(map).sort((a,b)=>b.qty-a.qty);
+  }
+
+  const taxItems =buildItemMap(taxableOrders);
+  const ntItems  =buildItemMap(nonTaxableOrders);
+
+  function itemsToRows(items, isTaxable){
+    const rows=[];
+    items.forEach(i=>{
+      rows.push([
+        i.name,
+        f2(i.unitPrice),
+        i.qty,
+        f2(i.salesExTax),
+        isTaxable?f2(i.taxVal):'0.00',
+        isTaxable?'8.0%':'—',
+        f2(i.totalIncTax)
+      ]);
+    });
+    // subtotal row
+    const totEx =items.reduce((s,i)=>s+i.salesExTax,0);
+    const totTax=items.reduce((s,i)=>s+i.taxVal,0);
+    const totInc=items.reduce((s,i)=>s+i.totalIncTax,0);
+    const totQty=items.reduce((s,i)=>s+i.qty,0);
+    rows.push(['','','','','','','']); // blank
+    rows.push(['Subtotal','',totQty,f2(totEx),isTaxable?f2(totTax):'0.00','',f2(totInc)]);
+    return {rows,totEx,totTax,totInc,totQty};
+  }
+
+  const tRes =itemsToRows(taxItems, true);
+  const ntRes=itemsToRows(ntItems, false);
+
+  const grandEx =tRes.totEx +ntRes.totEx;
+  const grandTax=tRes.totTax;
+  const grandInc=tRes.totInc+ntRes.totInc;
+  const grandQty=tRes.totQty+ntRes.totQty;
+
+  // ── SHEET 1: Sales Report ──
+  const SR=[
+    ['SIPZA CAFE'],
+    ['Sales Report'],
+    [periodLabel],
+    ['Generated: '+new Date().toLocaleString()],
+    [],
+    ['','Item Name','Unit Price (MVR)','Qty','Sales excl. Tax (MVR)','Tax Value (MVR)','Tax Rate','Total incl. Tax (MVR)'],
+  ];
+
+  // Taxable section
+  SR.push(['TAXABLE SALES','','','','','','','']);
+  tRes.rows.forEach(r=>SR.push([''].concat(r)));
+
+  SR.push([]);
+
+  // Non-Taxable section
+  SR.push(['NON-TAXABLE SALES','','','','','','','']);
+  ntRes.rows.forEach(r=>SR.push([''].concat(r)));
+
+  SR.push([]);
+
+  // Grand total
+  SR.push(['GRAND TOTAL','',grandQty,f2(grandEx),f2(grandTax),'',f2(grandInc),'']);
+
+  const ws1=XLSX.utils.aoa_to_sheet(SR);
+  ws1['!cols']=[{wch:18},{wch:28},{wch:16},{wch:8},{wch:22},{wch:18},{wch:10},{wch:22}];
+  ws1['!merges']=[
+    {s:{r:0,c:0},e:{r:0,c:7}},
+    {s:{r:1,c:0},e:{r:1,c:7}},
+    {s:{r:2,c:0},e:{r:2,c:7}},
+    {s:{r:3,c:0},e:{r:3,c:7}},
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Sales Report');
+
+  // ── SHEET 2: Order Log ──
+  const logRows=[
+    ['SIPZA CAFE — Order Log'],
+    [periodLabel],
+    [],
+    ['#','Date & Time','Customer','Items','Payment Method','Type','Sales excl. Tax (MVR)','Tax Value (MVR)','Total incl. Tax (MVR)']
+  ];
+  filtered.forEach((o,idx)=>{
+    const sub=o.sub!=null?o.sub:o.total, gst=o.gst||0;
+    logRows.push([
+      idx+1,
+      new Date(o.ts).toLocaleString(),
+      o.customer||o.note||'',
+      o.items.map(i=>`${i.n} x${i.qty}`).join(', '),
+      o.pay?o.pay.charAt(0).toUpperCase()+o.pay.slice(1):'',
+      gst>0?'Taxable':'Non-Taxable',
+      f2(sub), f2(gst), f2(o.total)
+    ]);
+  });
+  logRows.push([]);
+  const lEx=filtered.reduce((s,o)=>s+(o.sub!=null?o.sub:o.total),0);
+  const lG =filtered.reduce((s,o)=>s+(o.gst||0),0);
+  const lT =filtered.reduce((s,o)=>s+o.total,0);
+  logRows.push(['','','','','','TOTAL',f2(lEx),f2(lG),f2(lT)]);
+  const ws2=XLSX.utils.aoa_to_sheet(logRows);
+  ws2['!cols']=[{wch:5},{wch:20},{wch:16},{wch:40},{wch:14},{wch:14},{wch:22},{wch:14},{wch:22}];
+  ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Order Log');
+
+  XLSX.writeFile(wb,`SipzaCafe_SalesReport_${dateStr}.xlsx`);
+}
+
+/* ══════════════════════════════════════════════
+   REPORT 2: SALES TAX LIABILITY
+   Format: Total Sales | Non-Taxable Sales | Taxable Sales | Tax Rate | Tax Collected | Tax Payable
+══════════════════════════════════════════════ */
+function exportTaxLiability(){
+  if(!window.XLSX){alert('Excel library not loaded.');return;}
+  const {filtered, periodLabel}=_getReportData();
+  if(!filtered.length){alert('No data for this period.');return;}
+  const f2=_f2;
+  const wb=XLSX.utils.book_new();
+  const dateStr=new Date().toISOString().slice(0,10);
+
+  const taxOrders=filtered.filter(o=>(o.gst||0)>0);
+  const ntOrders =filtered.filter(o=>!((o.gst||0)>0));
+
+  const taxSalesEx =taxOrders.reduce((s,o)=>s+(o.sub!=null?o.sub:o.total),0);
+  const taxGstVal  =taxOrders.reduce((s,o)=>s+(o.gst||0),0);
+  const taxTotal   =taxOrders.reduce((s,o)=>s+o.total,0);
+  const ntTotal    =ntOrders.reduce((s,o)=>s+o.total,0);
+  const grandSalesEx=taxSalesEx+ntTotal;
+  const grandTotal  =taxTotal+ntTotal;
+
+  // ── SHEET 1: Tax Liability ──
+  const TL=[
+    ['SIPZA CAFE'],
+    ['Sales Tax Liability Report'],
+    [periodLabel],
+    ['Generated: '+new Date().toLocaleString()],
+    [],
+    // column headers — matching the screenshot
+    ['',
+     'Total Sales',
+     'Non-Taxable Sales',
+     'Taxable Sales',
+     'Tax Rate',
+     'Tax Collected',
+     'Sales Tax Payable'],
+    // blank divider
+    ['MVR (Maldivian Rufiyaa)','','','','','',''],
+    // GST row
+    ['GST',
+     f2(taxSalesEx),
+     '0.00',
+     f2(taxSalesEx),
+     '8.0%',
+     f2(taxGstVal),
+     f2(taxGstVal)],
+    // Non-taxable row
+    ['Non-Taxable Sales',
+     f2(ntTotal),
+     f2(ntTotal),
+     '0.00',
+     '—',
+     '0.00',
+     '0.00'],
+    [],
+    // TOTAL row
+    ['TOTAL',
+     f2(grandSalesEx),
+     f2(ntTotal),
+     f2(taxSalesEx),
+     '',
+     f2(taxGstVal),
+     f2(taxGstVal)],
+  ];
+  const ws1=XLSX.utils.aoa_to_sheet(TL);
+  ws1['!cols']=[{wch:24},{wch:16},{wch:20},{wch:16},{wch:10},{wch:16},{wch:20}];
+  ws1['!merges']=[
+    {s:{r:0,c:0},e:{r:0,c:6}},
+    {s:{r:1,c:0},e:{r:1,c:6}},
+    {s:{r:2,c:0},e:{r:2,c:6}},
+    {s:{r:3,c:0},e:{r:3,c:6}},
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Tax Liability');
+
+  // ── SHEET 2: Taxable Transactions ──
+  const txRows=[
+    ['SIPZA CAFE — Taxable Transactions'],
+    [periodLabel],
+    [],
+    ['#','Date & Time','Customer','Items','Payment','Sales excl. Tax (MVR)','Tax (8%) (MVR)','Total incl. Tax (MVR)']
+  ];
+  taxOrders.forEach((o,i)=>{
+    const sub=o.sub!=null?o.sub:o.total;
+    txRows.push([
+      i+1,
+      new Date(o.ts).toLocaleString(),
+      o.customer||o.note||'',
+      o.items.map(i=>`${i.n} x${i.qty}`).join(', '),
+      o.pay?o.pay.charAt(0).toUpperCase()+o.pay.slice(1):'',
+      f2(sub), f2(o.gst||0), f2(o.total)
+    ]);
+  });
+  txRows.push([]);
+  txRows.push(['','','','','TOTAL',f2(taxSalesEx),f2(taxGstVal),f2(taxTotal)]);
+  const ws2=XLSX.utils.aoa_to_sheet(txRows);
+  ws2['!cols']=[{wch:5},{wch:20},{wch:16},{wch:40},{wch:14},{wch:22},{wch:16},{wch:22}];
+  ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Taxable Transactions');
+
+  // ── SHEET 3: Non-Taxable Transactions ──
+  const ntRows=[
+    ['SIPZA CAFE — Non-Taxable Transactions'],
+    [periodLabel],
+    [],
+    ['#','Date & Time','Customer','Items','Payment','Total (MVR)']
+  ];
+  ntOrders.forEach((o,i)=>{
+    ntRows.push([
+      i+1,
+      new Date(o.ts).toLocaleString(),
+      o.customer||o.note||'',
+      o.items.map(i=>`${i.n} x${i.qty}`).join(', '),
+      o.pay?o.pay.charAt(0).toUpperCase()+o.pay.slice(1):'',
+      f2(o.total)
+    ]);
+  });
+  ntRows.push([]);
+  ntRows.push(['','','','','TOTAL',f2(ntTotal)]);
+  const ws3=XLSX.utils.aoa_to_sheet(ntRows);
+  ws3['!cols']=[{wch:5},{wch:20},{wch:16},{wch:40},{wch:14},{wch:16}];
+  ws3['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:0},e:{r:1,c:5}}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Non-Taxable Transactions');
+
+  XLSX.writeFile(wb,`SipzaCafe_TaxLiability_${dateStr}.xlsx`);
+}
+
+/* ── INIT REPORT DATE TO TODAY ── */
+function initReportDate(){
+  rptCursor=new Date();
+  rptRangeFrom='';rptRangeTo='';
+  buildCalendar();
+  renderReports();
+}
+
+/* ── MOBILE DRAWER ── */
+function togDrawer(){document.getElementById('OD').classList.toggle('open')}
+function closeDrawer(){document.getElementById('OD').classList.remove('open')}
+
+/* ══════════════════════════════
+   PWA / INSTALL TO HOME SCREEN
+══════════════════════════════ */
+let deferredPrompt = null;
+
+// Detect Android Chrome install prompt
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Only show if not already installed
+  if (!window.matchMedia('(display-mode: standalone)').matches) {
+    setTimeout(() => {
+      document.getElementById('pwa-banner').classList.add('show');
+    }, 3000); // show after 3s
+  }
+});
+
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  dismissBanner();
+}
+
+function dismissBanner() {
+  document.getElementById('pwa-banner').classList.remove('show');
+  localStorage.setItem('sipza_banner_dismissed', '1');
+}
+
+// Detect iOS Safari
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+function isSafari() {
+  return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+}
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+// Show iOS guide if on iOS Safari and not installed
+window.addEventListener('load', () => {
+  if (isIOS() && isSafari() && !isStandalone()) {
+    const dismissed = localStorage.getItem('sipza_ios_dismissed');
+    if (!dismissed) {
+      setTimeout(() => {
+        document.getElementById('ios-guide').classList.add('show');
+      }, 3000);
+    }
+  }
+  // Hide banner if already installed
+  if (isStandalone()) {
+    dismissBanner();
+  }
+});
+
+function dismissIOSGuide() {
+  document.getElementById('ios-guide').classList.remove('show');
+  localStorage.setItem('sipza_ios_dismissed', '1');
+}
+
+// App installed event
+window.addEventListener('appinstalled', () => {
+  dismissBanner();
+  showToast('✅ Sipza POS installed on home screen!');
+});
+
+</script>
+
+<!-- ADD ITEM MODAL -->
+<div class="moverlay" id="MO_add">
+  <div class="mbox" style="max-width:340px;max-height:90vh;overflow-y:auto">
+    <div class="mtitle">＋ Add new item</div>
+    <div class="msub" style="margin-bottom:16px">Item will appear in Order, Menu &amp; Inventory</div>
+    <div class="form-row">
+      <label>Item photo</label>
+      <div class="img-upload-area" id="ai_upload_area">
+        <input type="file" id="ai_img" accept="image/*" onchange="previewImg(this)"/>
+        <div class="img-upload-hint"><span>🖼️</span>Tap to upload a photo<br><small style="color:var(--tx3)">JPG, PNG, WEBP</small></div>
+      </div>
+      <img id="ai_preview" class="img-preview" alt="preview"/>
+      <button id="ai_remove_img" onclick="removeImg()" style="display:none;margin-top:6px;width:100%;padding:5px;font-size:11px;background:none;border:0.5px solid var(--br2);border-radius:var(--r);color:var(--d);cursor:pointer">✕ Remove photo</button>
+    </div>
+    <div class="form-row">
+      <label>Item name</label>
+      <input type="text" id="ai_name" placeholder="e.g. Caramel Latte" autocomplete="off"/>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>Price (MVR)</label>
+        <input type="number" id="ai_price" placeholder="0.00" min="0.5" step="0.5"/>
+      </div>
+      <div class="form-row">
+        <label>Category</label>
+        <select id="ai_cat">
+          <option value="drinks">☕ Coffee &amp; Drinks</option>
+          <option value="food">🥐 Food &amp; Snacks</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Stock quantity</label>
+      <input type="number" id="ai_stock" placeholder="20" min="0" value="20"/>
+    </div>
+    <div class="form-row">
+      <label>Emoji icon <small style="color:var(--tx3)">(used if no photo)</small></label>
+      <div class="emoji-grid" id="EG"></div>
+    </div>
+    <div class="lerr" id="ai_err" style="margin-bottom:12px">Please fill in all fields.</div>
+    <div class="macts">
+      <button class="mkp" onclick="closeM('MO_add')">Cancel</button>
+      <button class="mok" onclick="confirmAddItem()">Add item</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- credit add modal removed — merged into bill modal -->
+
+<!-- CREDIT PAY MODAL -->
+<div class="moverlay" id="MO_cr_pay">
+  <div class="mbox">
+    <div style="font-size:28px;text-align:center;margin-bottom:8px">💰</div>
+    <div class="mtitle" id="cr_pay_title">Settle Bill</div>
+    <div class="msub" id="cr_pay_sub"></div>
+    <div style="background:var(--bg2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--tx2)" id="cr_pay_detail"></div>
+    <div class="form-row" style="margin-bottom:6px">
+      <label>Amount received (MVR)</label>
+      <input type="number" id="cr_pay_amt" style="width:100%;padding:9px 12px;border:1px solid var(--br);border-radius:var(--r);font-size:14px;font-weight:600;background:var(--bg);color:var(--tx);outline:none" min="0" step="0.5"/>
+    </div>
+    <div class="pmgrid" style="margin:8px 0 14px">
+      <div class="pm" id="crpm-cash" onclick="selCrPay('cash')">💵 Cash</div>
+      <div class="pm" id="crpm-bank" onclick="selCrPay('bank')">🏦 Bank</div>
+      <div class="pm" id="crpm-card" onclick="selCrPay('card')">💳 Card</div>
+    </div>
+    <div class="macts">
+      <button class="mkp" onclick="closeM('MO_cr_pay')">Cancel</button>
+      <button class="mok" onclick="confirmCrPayment()">Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER (Android/Chrome) -->
+<div class="pwa-banner" id="pwa-banner">
+  <button class="pwa-banner-close" onclick="dismissBanner()">✕</button>
+  <div class="pwa-banner-ico">☕</div>
+  <div class="pwa-banner-text">
+    <div class="pwa-banner-title">Add Sipza POS to Home Screen</div>
+    <div class="pwa-banner-sub">Open instantly like a real app — works offline too</div>
+  </div>
+  <button class="pwa-banner-btn" id="pwa-install-btn" onclick="installPWA()">Install</button>
+</div>
+
+<!-- iOS INSTALL GUIDE -->
+<div class="ios-guide" id="ios-guide">
+  <div class="ios-guide-title">☕ Add Sipza POS to Home Screen</div>
+  <div class="ios-guide-sub">Follow these steps to install on your iPhone or iPad:</div>
+  <div class="ios-steps">
+    <div class="ios-step">
+      <div class="ios-step-num">1</div>
+      <div class="ios-step-text">Tap the <b>Share</b> button <span class="ios-arrow">⬆</span> at the bottom of Safari</div>
+    </div>
+    <div class="ios-step">
+      <div class="ios-step-num">2</div>
+      <div class="ios-step-text">Scroll down and tap <b>"Add to Home Screen"</b></div>
+    </div>
+    <div class="ios-step">
+      <div class="ios-step-num">3</div>
+      <div class="ios-step-text">Tap <b>"Add"</b> in the top right corner</div>
+    </div>
+    <div class="ios-step">
+      <div class="ios-step-num">4</div>
+      <div class="ios-step-text">The <b>☕ Sipza POS</b> icon will appear on your home screen</div>
+    </div>
+  </div>
+  <button class="ios-guide-close" onclick="dismissIOSGuide()">Got it ✓</button>
+</div>
+
+</body>
+</html>
